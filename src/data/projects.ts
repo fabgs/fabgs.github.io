@@ -158,4 +158,19 @@ export const projects: Project[] = [
     live: '/guitar-tabs/',
     repos: [{ href: 'https://github.com/fabgs/guitar-tabs' }],
   },
+  {
+    slug: 'misix-hackathon',
+    title: { en: 'MiSiX', es: 'MiSiX' },
+    description: {
+      en: 'Accessible hotel room for blind, low-vision and mobility-impaired guests. The room remembers where each object belongs, and a camera check warns when housekeeping has moved something. Made for the I Hackathon de Tecnologías Accesibles 2026, tourism track. A React PWA and a Python API; the object detector (YOLO, exported to ONNX) runs in the browser.',
+      es: 'Habitación de hotel accesible para huéspedes ciegos, con baja visión o movilidad reducida. La habitación recuerda dónde está cada objeto, y una comprobación con la cámara avisa cuando la limpieza lo ha movido. Proyecto del I Hackathon de Tecnologías Accesibles 2026, modalidad turismo: una PWA en React y una API en Python; el detector de objetos (YOLO, exportado a ONNX) corre en el navegador.',
+    },
+    role: {
+      en: 'Team project (4 people). I worked on the web app and the API, and on the specs that split the MVP into tasks.',
+      es: 'Proyecto de equipo (4 personas). Trabajé en la web y en la API, y en las especificaciones que dividen el MVP en tareas.',
+    },
+    tags: ['React', 'Vite', 'TypeScript', 'FastAPI', 'Python', 'ONNX', 'PWA'],
+    live: 'https://misitio-web.onrender.com/',
+    repos: [{ href: 'https://github.com/mrJavier81/HTAI26-Turismo-G15' }],
+  },
 ];
