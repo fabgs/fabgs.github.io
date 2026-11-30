@@ -7,6 +7,7 @@ import boidsImg from '../assets/projects/boids.webp';
 import torneoImg from '../assets/projects/torneo-agentes-debate.webp';
 import asistenteImg from '../assets/projects/asistente-entrenamiento.webp';
 import guitarImg from '../assets/projects/guitar-tabs.webp';
+import misixImg from '../assets/projects/misix-hackathon.webp';
 
 export interface RepoLink {
   /** Texto del botón. Si se omite se usa "Código" traducido. */
@@ -170,6 +171,13 @@ export const projects: Project[] = [
       es: 'Proyecto de equipo (4 personas). Trabajé en la web y en la API, y en las especificaciones que dividen el MVP en tareas.',
     },
     tags: ['React', 'Vite', 'TypeScript', 'FastAPI', 'Python', 'ONNX', 'PWA'],
+    image: {
+      src: misixImg,
+      alt: {
+        en: 'Three app screens: the guest chooses how the app talks to them, housekeeping scans the door, and the room sheet lists each object by zone',
+        es: 'Tres pantallas de la app: el huésped elige cómo le habla la app, limpieza escanea la puerta y la ficha de la habitación lista cada objeto por zona',
+      },
+    },
     live: 'https://misitio-web.onrender.com/',
     repos: [{ href: 'https://github.com/mrJavier81/HTAI26-Turismo-G15' }],
   },
