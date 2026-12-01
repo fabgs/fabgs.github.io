@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
 import Giscus from './Giscus.astro';
+import MarginField from './MarginField.astro';
 import { site, giscus } from '../config/site';
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -45,6 +46,10 @@ const ready = giscus.categoryId !== '';
   <p class="back label">
     <a href={getRelativeLocaleUrl(lang, '')}>{t('guestbook.back')}</a>
   </p>
+
+  <!-- El mismo campo de los márgenes que la portada, sin la puerta: aquí ya
+       estás dentro, y se vuelve con el enlace de abajo -->
+  <MarginField lang={lang} door={false} />
 </Base>
 
 <style>
