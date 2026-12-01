@@ -36,6 +36,12 @@ La portada tiene siete secciones numeradas: hero con los botones de CV y email y
 
 Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen en `src/assets/projects/` si la tiene. Si tiene demo, `live` es su URL (relativa si vive bajo fabgs.dev, absoluta si no); sin `live`, la tarjeta entera enlaza al primer repositorio. Con varios repositorios, cada uno lleva su `label`. Para un puesto, un estudio o una tecnología nueva: una entrada en `src/data/cv.ts`. Para una página nueva: un componente en `components/` que use `Base` y dos ficheros en `pages/` y `pages/es/` que lo rendericen con su idioma. Los textos nuevos van a `src/i18n/ui.ts`, que obliga a definirlos en todos los idiomas.
 
+## Libro de visitas
+
+`/guestbook` (y `/es/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema en `public/giscus/`: `base.css` le pone la fuente Archivo y el estilo de la web, y `light.css` y `dark.css`, los colores de cada modo. Chrome no deja que giscus.app cargue ese tema desde `localhost`, así que en `npm run dev` el widget puede salir con el aspecto de giscus; en fabgs.dev sale con el de la web. Mientras `categoryId` esté vacío, la página dice «En construcción».
+
+Para activarlo: activa Discussions en el repositorio, crea la categoría «Libro de visitas» con formato *Announcement* (así solo giscus abre la discusión y los demás comentan), instala la [app de giscus](https://github.com/apps/giscus) en este repositorio y copia el `data-category-id` que da giscus.app en `categoryId`. Los mensajes se moderan desde la propia discusión en GitHub.
+
 ## Idiomas
 
 El sitio está en inglés por defecto (`/`) y en español en `/es/`. En la primera visita a `/`, un script redirige a `/es/` si el navegador está en español. El selector EN/ES de la cabecera guarda la elección en `localStorage` y tiene prioridad sobre el idioma del navegador.

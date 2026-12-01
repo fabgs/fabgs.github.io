@@ -12,6 +12,8 @@ Project images (src/assets/projects/)
   cronometro-ada.webp belong to the Asociación de Debate de Alicante.
 
 Archivo (font)
-  Bundled into the built site through @fontsource-variable/archivo.
+  Bundled into the built site through @fontsource-variable/archivo, and
+  copied to public/giscus/fonts/ (with its license, OFL.txt) for the
+  guestbook widget.
   Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
   License: SIL Open Font License 1.1 (https://openfontlicense.org)

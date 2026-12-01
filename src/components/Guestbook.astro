@@ -1,7 +1,8 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
-import { site } from '../config/site';
+import Giscus from './Giscus.astro';
+import { site, giscus } from '../config/site';
 import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -10,17 +11,36 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+// Sin la categoría de giscus configurada, la página sigue «en construcción»
+const ready = giscus.categoryId !== '';
 ---
 
 <Base lang={lang} title={`${t('guestbook.title')} · ${site.domain}`}>
   <section class="hero grid-12">
     <span class="index label">{site.domain} — {t('guestbook.title')}</span>
     <h1>{t('guestbook.heading')}<em>.</em></h1>
-    <p>
-      <strong class="wip">{t('guestbook.wip')}</strong>
-      {t('guestbook.soon')}
-    </p>
+    {
+      ready ? (
+        <p>{t('guestbook.intro')}</p>
+      ) : (
+        <p>
+          <strong class="wip">{t('guestbook.wip')}</strong>
+          {t('guestbook.soon')}
+        </p>
+      )
+    }
   </section>
+
+  {
+    ready && (
+      <div class="book grid-12">
+        <div class="widget">
+          <Giscus lang={lang} />
+        </div>
+        <p class="note label">{t('guestbook.note')}</p>
+      </div>
+    )
+  }
 
   <p class="back label">
     <a href={getRelativeLocaleUrl(lang, '')}>{t('guestbook.back')}</a>
@@ -48,6 +68,30 @@ const t = useTranslations(lang);
     background: var(--red);
     color: var(--on-red);
     font-weight: 600;
+  }
+
+  /* El libro: alineado con el texto del hero, sobre una regla fina */
+  .book {
+    row-gap: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .widget,
+  .note {
+    grid-column: 3 / span 8;
+  }
+
+  .note {
+    margin: 0;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 40rem) {
+    .widget,
+    .note {
+      grid-column: 1 / -1;
+    }
   }
 
   .back {

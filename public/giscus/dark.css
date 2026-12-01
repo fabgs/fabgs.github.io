@@ -1,0 +1,39 @@
+/* Tema de giscus para el libro de visitas de fabgs.dev, modo oscuro.
+   Parte del tema oscuro de giscus y cambia los colores por los de la web
+   (src/styles/global.css): papel, tinta, reglas finas y el rojo de acento. */
+@import url('https://giscus.app/themes/dark.css');
+@import url('base.css');
+
+main {
+  --color-canvas-default: #171614;
+  --color-canvas-overlay: #171614;
+  --color-canvas-inset: #1f1e1b;
+  --color-canvas-subtle: #1f1e1b;
+  --color-fg-default: #e8e5de;
+  --color-fg-muted: #aaa69d;
+  --color-fg-subtle: #75716a;
+  --color-border-default: #34322e;
+  --color-border-muted: #34322e;
+  --color-neutral-muted: #e8e5de1f;
+  --color-accent-fg: #ff3b30;
+  --color-accent-emphasis: #ff3b30;
+  --color-accent-muted: #ff3b3066;
+  --color-accent-subtle: #ff3b301a;
+  --color-btn-text: #e8e5de;
+  --color-btn-bg: #171614;
+  --color-btn-border: #e8e5de;
+  --color-btn-hover-bg: #1f1e1b;
+  --color-btn-hover-border: #ff3b30;
+  --color-btn-active-border: #ff3b30;
+  --color-btn-primary-text: #171614;
+  --color-btn-primary-bg: #ff3b30;
+  --color-btn-primary-border: #ff3b30;
+  --color-btn-primary-hover-bg: #ff6a61;
+  --color-btn-primary-hover-border: #ff6a61;
+  --color-btn-primary-disabled-text: #171614cc;
+  --color-btn-primary-disabled-bg: #ff3b3080;
+  --color-btn-primary-disabled-border: #ff3b3000;
+  --color-segmented-control-button-selected-border: #e8e5de;
+  --color-social-reaction-bg-hover: #1f1e1b;
+  --color-social-reaction-bg-reacted-hover: #ff3b3026;
+}
