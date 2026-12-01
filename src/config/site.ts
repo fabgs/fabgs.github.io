@@ -12,6 +12,21 @@ export const site = {
   cv: '/cv/CV_Fabian_Godoy_Silvestre.pdf',
 } as const;
 
+/**
+ * Libro de visitas con giscus (https://giscus.app): cada mensaje es un
+ * comentario de una discusión de GitHub Discussions de este repositorio.
+ * Mientras `categoryId` esté vacío, la página dice «En construcción».
+ * Los dos IDs salen de giscus.app al escribir el repositorio y la categoría.
+ */
+export const giscus = {
+  repo: 'fabgs/fabgs.github.io',
+  repoId: 'R_kgDOURIRig',
+  category: 'Libro de visitas',
+  categoryId: '',
+  /** Una sola discusión para todos los idiomas */
+  term: 'libro-de-visitas',
+} as const;
+
 export interface SocialLink {
   label: string;
   href: string;

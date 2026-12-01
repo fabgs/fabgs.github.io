@@ -1,0 +1,68 @@
+---
+/**
+ * Comentarios de giscus para el libro de visitas. Carga el script oficial con
+ * la configuración de site.ts y en el idioma de la página. El tema es propio
+ * (public/giscus/) y sigue el modo claro u oscuro del sistema, también si
+ * cambia con la página abierta.
+ */
+import { giscus } from '../config/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div
+  class="giscus-wrap"
+  data-repo={giscus.repo}
+  data-repo-id={giscus.repoId}
+  data-category={giscus.category}
+  data-category-id={giscus.categoryId}
+  data-term={giscus.term}
+  data-lang={lang}
+>
+  <div class="giscus"></div>
+</div>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('.giscus-wrap');
+
+  if (wrap) {
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    // URL absoluta: giscus carga el tema desde su iframe
+    const theme = () => `${location.origin}/giscus/${dark.matches ? 'dark' : 'light'}.css`;
+    const d = wrap.dataset;
+
+    const attrs: Record<string, string> = {
+      repo: d.repo ?? '',
+      'repo-id': d.repoId ?? '',
+      category: d.category ?? '',
+      'category-id': d.categoryId ?? '',
+      mapping: 'specific',
+      term: d.term ?? '',
+      strict: '1',
+      'reactions-enabled': '1',
+      'emit-metadata': '0',
+      'input-position': 'top',
+      theme: theme(),
+      lang: d.lang ?? 'en',
+      loading: 'lazy',
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    for (const [key, value] of Object.entries(attrs)) script.setAttribute(`data-${key}`, value);
+    wrap.appendChild(script);
+
+    // Si cambia el modo del sistema, se cambia el tema sin recargar
+    dark.addEventListener('change', () => {
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+    });
+  }
+</script>

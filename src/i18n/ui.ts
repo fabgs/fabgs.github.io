@@ -53,6 +53,9 @@ export const ui = {
     'guestbook.wip': 'Work in progress.',
     'guestbook.soon':
       'Soon you will be able to sign in with GitHub and leave a message here. Come back in a while.',
+    'guestbook.intro': 'Passing by? Sign in with GitHub and leave a message.',
+    'guestbook.note':
+      'Messages are stored as a public GitHub Discussion in the repository of this site, through giscus.',
     'guestbook.back': '← Back to portfolio',
     'footer.made': 'Built with',
     'footer.source': 'Source',
@@ -96,6 +99,9 @@ export const ui = {
     'guestbook.wip': 'En construcción.',
     'guestbook.soon':
       'Pronto podrás iniciar sesión con GitHub y dejar aquí un mensaje. Vuelve dentro de un tiempo.',
+    'guestbook.intro': '¿Has pasado por aquí? Inicia sesión con GitHub y deja un mensaje.',
+    'guestbook.note':
+      'Los mensajes se guardan como una discusión pública de GitHub en el repositorio de esta web, a través de giscus.',
     'guestbook.back': '← Volver al portfolio',
     'footer.made': 'Hecho con',
     'footer.source': 'Código fuente',
