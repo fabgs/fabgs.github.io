@@ -62,6 +62,12 @@ const styleOf = (s: Square) => `--size:${s.size};--x:${s.x};--y:${s.y};--drift:$
   ))
 }
 
+<script>
+  // De vez en cuando, un cohete en pixel art salta de un cuadrado a otro
+  import { startLaunches } from '../scripts/launches';
+  startLaunches();
+</script>
+
 <style>
   :root {
     --unit: 1.5rem;
