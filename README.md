@@ -38,7 +38,7 @@ Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen e
 
 ## Libro de visitas
 
-`/guestbook` (y `/es/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema, con los colores de la web en claro y en oscuro, en `public/giscus/`. Mientras `categoryId` esté vacío, la página dice «En construcción».
+`/guestbook` (y `/es/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema en `public/giscus/`: `base.css` le pone la fuente Archivo y el estilo de la web, y `light.css` y `dark.css`, los colores de cada modo. Chrome no deja que giscus.app cargue ese tema desde `localhost`, así que en `npm run dev` el widget puede salir con el aspecto de giscus; en fabgs.dev sale con el de la web. Mientras `categoryId` esté vacío, la página dice «En construcción».
 
 Para activarlo: activa Discussions en el repositorio, crea la categoría «Libro de visitas» con formato *Announcement* (así solo giscus abre la discusión y los demás comentan), instala la [app de giscus](https://github.com/apps/giscus) en este repositorio y copia el `data-category-id` que da giscus.app en `categoryId`. Los mensajes se moderan desde la propia discusión en GitHub.
 

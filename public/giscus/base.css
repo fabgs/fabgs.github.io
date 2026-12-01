@@ -1,0 +1,116 @@
+/* Estructura común del tema de giscus para fabgs.dev (lo importan light.css y
+   dark.css, que ponen los colores). Hace que el widget hable el mismo idioma
+   visual que la web: Archivo, versalitas solo en el contador, reglas finas,
+   esquinas rectas y botones como los de src/styles/global.css. */
+
+/* Archivo, la fuente de la web (SIL Open Font License, ver fonts/OFL.txt) */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('fonts/archivo-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+main,
+main button,
+main input,
+main textarea,
+main .btn {
+  font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Esquinas rectas, como el resto de la web */
+main * {
+  border-radius: 0 !important;
+}
+
+/* «3 comentarios»: como los números de sección de la web, en versalitas, sobre
+   la regla fuerte de los títulos */
+main .gsc-header {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-fg-default);
+}
+
+main .gsc-comments-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent-fg);
+}
+
+/* Caja de escribir: reglas finas, sin la franja gris de las pestañas */
+main .gsc-comment-box,
+main .gsc-comment-box-tabs {
+  border-color: var(--color-border-default);
+  background: var(--color-canvas-default);
+}
+
+main .gsc-comment-box-tabs button {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+main .gsc-comment-box-textarea,
+main .gsc-comment-box-textarea-extras {
+  border-color: var(--color-border-default);
+  border-style: solid;
+  background: var(--color-canvas-default);
+}
+
+main .gsc-comment-box-textarea {
+  font-size: 1rem;
+}
+
+/* Botones como los de la web: borde fino de tinta y rojo al pasar; el
+   principal («Comentar», «Iniciar sesión con GitHub»), relleno de rojo */
+main .btn {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  box-shadow: none;
+  border: 1px solid var(--color-btn-border);
+}
+
+main .btn:hover {
+  border-color: var(--color-accent-fg);
+  color: var(--color-accent-fg);
+}
+
+main .btn-primary,
+main .btn-primary:hover {
+  background: var(--color-btn-primary-bg);
+  border-color: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-text);
+}
+
+main .btn-primary:hover {
+  background: var(--color-btn-primary-hover-bg);
+  border-color: var(--color-btn-primary-hover-bg);
+}
+
+/* Cada comentario: una entrada sobre regla fina, como las filas de la web */
+main .gsc-comment {
+  border-color: var(--color-border-default);
+}
+
+main .gsc-comment-author a,
+main .gsc-comment-author {
+  font-weight: 700;
+}
+
+main .gsc-comment-content {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Enlaces del contenido en rojo, subrayados como en la web */
+main .gsc-comment-content a {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

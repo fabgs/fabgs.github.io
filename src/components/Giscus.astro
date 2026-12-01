@@ -44,7 +44,8 @@ const { lang } = Astro.props;
       mapping: 'specific',
       term: d.term ?? '',
       strict: '1',
-      'reactions-enabled': '1',
+      // Sin reacciones a la discusión entera; cada comentario conserva las suyas
+      'reactions-enabled': '0',
       'emit-metadata': '0',
       'input-position': 'top',
       theme: theme(),

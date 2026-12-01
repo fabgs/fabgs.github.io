@@ -2,6 +2,7 @@
    Parte del tema claro de giscus y cambia los colores por los de la web
    (src/styles/global.css): papel, tinta, reglas finas y el rojo de acento. */
 @import url('https://giscus.app/themes/light.css');
+@import url('base.css');
 
 main {
   --color-canvas-default: #f3f1ec;
@@ -35,9 +36,4 @@ main {
   --color-segmented-control-button-selected-border: #1b1b1a;
   --color-social-reaction-bg-hover: #e9e6de;
   --color-social-reaction-bg-reacted-hover: #e3211b26;
-}
-
-/* Esquinas rectas, como el resto de la web */
-main * {
-  border-radius: 0 !important;
 }
