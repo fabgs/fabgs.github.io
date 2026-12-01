@@ -18,14 +18,14 @@ npm run preview  # sirve dist/
 ```
 src/
   config/site.ts        nombre, dominio, email, ruta del CV y redes sociales (añade aquí un enlace nuevo)
-  data/projects.ts      proyectos de la portada: título y descripción por idioma, mi parte en los de equipo (role), demo opcional (live) y repositorios
+  data/projects.ts      proyectos de la portada: título, frase corta (summary) y descripción por idioma, destacado o no (featured), mi parte en los de equipo (role), demo opcional (live) y repositorios
   data/cv.ts            datos del CV: franja del hero, experiencia, formación, sobre mí y habilidades (solo datos públicos)
   assets/fabian.jpg     foto de "Sobre mí"; Astro la sirve en AVIF y WebP a varios tamaños
   assets/projects/      una imagen 16:10 por proyecto (<slug>.webp), la de su tarjeta
   i18n/ui.ts            textos de la interfaz por idioma y los tipos Localized / LocalizedList
   i18n/utils.ts         utilidades de rutas con prefijo de idioma
   layouts/Base.astro    <head>, cabecera, pie y redirección por idioma
-  components/           piezas con sus estilos propios (SiteHeader, Section, ProjectCard, Entries, Skills, ...)
+  components/           piezas con sus estilos propios (SiteHeader, Section, ProjectCard, ProjectIndex, Entries, Skills, ...)
   pages/                una página por ruta e idioma; solo eligen componente e idioma
   styles/global.css     tokens de diseño, base y utilidades compartidas (rejilla, .label, .slashes)
 ```
@@ -34,7 +34,7 @@ src/
 
 La portada tiene siete secciones numeradas: hero con los botones de CV y email y la franja de datos, proyectos, experiencia, habilidades, formación, sobre mí y contacto. Cada sección usa `Section` (índice, título y ancla); la experiencia y la formación comparten el componente `Entries`.
 
-Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen en `src/assets/projects/` si la tiene. Si tiene demo, `live` es su URL (relativa si vive bajo fabgs.dev, absoluta si no); sin `live`, la tarjeta entera enlaza al primer repositorio. Con varios repositorios, cada uno lleva su `label`. Para un puesto, un estudio o una tecnología nueva: una entrada en `src/data/cv.ts`. Para una página nueva: un componente en `components/` que use `Base` y dos ficheros en `pages/` y `pages/es/` que lo rendericen con su idioma. Los textos nuevos van a `src/i18n/ui.ts`, que obliga a definirlos en todos los idiomas.
+Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen en `src/assets/projects/` si la tiene. Los destacados (`featured: true`) salen como tarjetas con captura y descripción; el resto, como filas del índice «Más proyectos» con su `summary`. Conviene dejar cuatro destacados, para que la rejilla quede par. Si tiene demo, `live` es su URL (relativa si vive bajo fabgs.dev, absoluta si no); sin `live`, la tarjeta entera enlaza al primer repositorio. Con varios repositorios, cada uno lleva su `label`. Para un puesto, un estudio o una tecnología nueva: una entrada en `src/data/cv.ts`. Para una página nueva: un componente en `components/` que use `Base` y dos ficheros en `pages/` y `pages/es/` que lo rendericen con su idioma. Los textos nuevos van a `src/i18n/ui.ts`, que obliga a definirlos en todos los idiomas.
 
 ## Libro de visitas
 

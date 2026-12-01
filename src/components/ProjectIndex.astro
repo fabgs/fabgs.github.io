@@ -1,0 +1,188 @@
+---
+/**
+ * Índice compacto de proyectos (los no destacados): una fila por proyecto con
+ * su número, título, frase corta, tecnologías y enlaces. Como en las
+ * tarjetas, toda la fila lleva a la demo, o al repositorio si no la hay.
+ */
+import type { Project } from '../data/projects';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  projects: Project[];
+  lang: Lang;
+  /** Número del primer proyecto de la lista (sigue a los destacados) */
+  start: number;
+}
+
+const { projects, lang, start } = Astro.props;
+const t = useTranslations(lang);
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+---
+
+<div class="more">
+  <h3 class="head index">{t('projects.more')}</h3>
+  <ol class="rows">
+    {
+      projects.map((p, i) => {
+        const primary = p.live ?? p.repos[0].href;
+        const external = isExternal(primary);
+        // Botones de repositorio: se ocultan si la fila ya lleva a ese único repo
+        const repoButtons = p.live || p.repos.length > 1 ? p.repos : [];
+        return (
+          <li class="row grid-12">
+            <span class="num index">{String(start + i).padStart(2, '0')}</span>
+            <div class="main">
+              <h4>
+                <a href={primary} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+                  {p.title[lang]}
+                </a>
+              </h4>
+              <p>{p.summary[lang]}</p>
+              <ul class="slashes label">
+                {p.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="links label">
+              <span class="open">{t(p.live ? 'card.open' : 'card.code')}</span>
+              {repoButtons.map((r) => (
+                <a class="code" href={r.href} target="_blank" rel="noopener">
+                  {r.label ? `${r.label} →` : t('card.code')}
+                </a>
+              ))}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  .more {
+    margin-top: 3rem;
+  }
+
+  .head {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-faint);
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .row {
+    position: relative;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule-soft);
+    transition: background 0.15s;
+  }
+
+  /* Al pasar por encima: el mismo velo que las tarjetas y el título en rojo */
+  .row:hover,
+  .row:focus-within {
+    background: var(--hover);
+  }
+
+  .num {
+    grid-column: 1 / span 2;
+    align-self: start;
+    padding-top: 0.35rem;
+    color: var(--ink-faint);
+  }
+
+  .main {
+    grid-column: 3 / span 7;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    transition: color 0.15s;
+  }
+
+  .row:hover h4,
+  .row:focus-within h4 {
+    color: var(--red);
+  }
+
+  /* Enlace estirado: toda la fila lleva al destino, sin anidar enlaces */
+  h4 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .slashes {
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+  }
+
+  .links {
+    grid-column: 10 / -1;
+    justify-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .open {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  /* Los botones de repositorio quedan por encima del enlace estirado */
+  .code {
+    position: relative;
+    z-index: 2;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .code:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* Móvil y tablet estrecha: número arriba, enlaces debajo del texto */
+  @media (max-width: 48rem) {
+    .num,
+    .main,
+    .links {
+      grid-column: 1 / -1;
+    }
+
+    .num {
+      padding: 0 0 0.35rem;
+    }
+
+    .links {
+      justify-self: start;
+      justify-content: flex-start;
+      margin-top: 0.75rem;
+    }
+  }
+</style>

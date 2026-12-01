@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
 import ProjectCard from './ProjectCard.astro';
+import ProjectIndex from './ProjectIndex.astro';
 import MarginField from './MarginField.astro';
 import Door from './Door.astro';
 import Section from './Section.astro';
@@ -21,6 +22,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+// Destacados como tarjetas; el resto en el índice compacto, numerado a continuación
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
 ---
 
 <Base lang={lang} title={`${site.name} · ${site.domain}`}>
@@ -38,8 +43,9 @@ const t = useTranslations(lang);
 
   <Section id="projects" index={t('projects.index')} title={t('projects.title')}>
     <div class="projects">
-      {projects.map((p, i) => <ProjectCard project={p} lang={lang} index={i + 1} />)}
+      {featured.map((p, i) => <ProjectCard project={p} lang={lang} index={i + 1} />)}
     </div>
+    {others.length > 0 && <ProjectIndex projects={others} lang={lang} start={featured.length + 1} />}
   </Section>
 
   <Section id="experience" index={t('experience.index')} title={t('experience.title')}>
