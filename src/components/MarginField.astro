@@ -2,7 +2,8 @@
 /**
  * Campo de los márgenes en pantallas anchas: retícula de puntos y varios
  * cuadrados rojos colocados DENTRO del margen real, así nunca invaden la
- * columna. Uno de ellos es una puerta escondida al libro de visitas.
+ * columna. En la portada, uno de ellos es una puerta escondida al libro de
+ * visitas; en el propio libro de visitas ese cuadrado es uno liso más.
  */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { useTranslations, type Lang } from '../i18n/ui';
@@ -10,9 +11,11 @@ import Door from './Door.astro';
 
 interface Props {
   lang: Lang;
+  /** Si el cuadrado marcado como puerta lleva al libro de visitas. Por defecto, sí. */
+  door?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, door = true } = Astro.props;
 const t = useTranslations(lang);
 const doorHref = getRelativeLocaleUrl(lang, 'guestbook');
 
@@ -49,7 +52,7 @@ const styleOf = (s: Square) => `--size:${s.size};--x:${s.x};--y:${s.y};--drift:$
       {squares
         .filter((s) => s.side === side)
         .map((s) =>
-          s.door ? (
+          s.door && door ? (
             <Door class="sq" href={doorHref} label={t('guestbook.title')} style={styleOf(s)} />
           ) : (
             <span class="sq" style={styleOf(s)} aria-hidden="true"></span>
