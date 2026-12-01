@@ -22,7 +22,7 @@ export const giscus = {
   repo: 'fabgs/fabgs.github.io',
   repoId: 'R_kgDOURIRig',
   category: 'Libro de visitas',
-  categoryId: '',
+  categoryId: 'DIC_kwDOURIRis4DMb1F',
   /** Una sola discusión para todos los idiomas */
   term: 'libro-de-visitas',
 } as const;
