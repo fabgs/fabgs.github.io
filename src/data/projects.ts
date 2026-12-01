@@ -122,25 +122,9 @@ export const projects: Project[] = [
     repos: [{ href: 'https://github.com/mrJavier81/HTAI26-Turismo-G15' }],
   },
   {
-    slug: 'boids',
-    title: { en: 'Boids 3D', es: 'Boids 3D' },
-    featured: true,
-    summary: {
-      en: 'Real-time 3D flocking simulator in C with raylib, compiled to WebAssembly.',
-      es: 'Simulador 3D de bandadas en tiempo real, en C con raylib y compilado a WebAssembly.',
-    },
-    description: {
-      en: 'Real-time flocking simulator written in C with raylib. Thousands of agents thanks to a spatial grid, multithreading and GPU instanced rendering. Compiled to WebAssembly.',
-      es: 'Simulador de bandadas en tiempo real escrito en C con raylib. Miles de agentes gracias a una rejilla espacial, multihilo y renderizado instanciado en GPU. Compilado a WebAssembly.',
-    },
-    tags: ['C', 'raylib', 'WebAssembly', 'OpenMP', 'GLSL'],
-    image: { src: boidsImg, alt: { en: 'Thousands of boids in the 3D simulator', es: 'Miles de boids en el simulador 3D' } },
-    live: '/boids/',
-    repos: [{ href: 'https://github.com/fabgs/boids' }],
-  },
-  {
     slug: 'asistente-entrenamiento',
     title: { en: 'Workout Assistant', es: 'Asistente de entrenamiento' },
+    featured: true,
     summary: {
       en: 'Workout app for Android and iPhone: load progression, rest timers and diet, all on the phone.',
       es: 'App de entrenamiento para Android e iPhone: progresión de cargas, descansos y dieta, todo en el móvil.',
@@ -158,6 +142,22 @@ export const projects: Project[] = [
       },
     },
     repos: [{ href: 'https://github.com/fabgs/asistente-entrenamiento' }],
+  },
+  {
+    slug: 'boids',
+    title: { en: 'Boids 3D', es: 'Boids 3D' },
+    summary: {
+      en: 'Real-time 3D flocking simulator in C with raylib, compiled to WebAssembly.',
+      es: 'Simulador 3D de bandadas en tiempo real, en C con raylib y compilado a WebAssembly.',
+    },
+    description: {
+      en: 'Real-time flocking simulator written in C with raylib. Thousands of agents thanks to a spatial grid, multithreading and GPU instanced rendering. Compiled to WebAssembly.',
+      es: 'Simulador de bandadas en tiempo real escrito en C con raylib. Miles de agentes gracias a una rejilla espacial, multihilo y renderizado instanciado en GPU. Compilado a WebAssembly.',
+    },
+    tags: ['C', 'raylib', 'WebAssembly', 'OpenMP', 'GLSL'],
+    image: { src: boidsImg, alt: { en: 'Thousands of boids in the 3D simulator', es: 'Miles de boids en el simulador 3D' } },
+    live: '/boids/',
+    repos: [{ href: 'https://github.com/fabgs/boids' }],
   },
   {
     slug: 'torneo-agentes-debate',
