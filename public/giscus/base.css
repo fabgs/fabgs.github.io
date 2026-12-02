@@ -108,6 +108,13 @@ main .gsc-comment-content {
   line-height: 1.5;
 }
 
+/* Sin el contador de upvotes: en esta categoría (Announcement) GitHub no deja
+   votar, así que la flecha no hace nada. Para dar «me gusta» están las
+   reacciones con emoji, que siguen */
+main .gsc-upvote-button {
+  display: none !important;
+}
+
 /* Enlaces del contenido en rojo, subrayados como en la web */
 main .gsc-comment-content a {
   color: var(--color-accent-fg);
