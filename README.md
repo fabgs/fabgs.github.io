@@ -26,6 +26,7 @@ src/
   i18n/utils.ts         utilidades de rutas con prefijo de idioma
   layouts/Base.astro    <head>, cabecera, pie y redirección por idioma
   components/           piezas con sus estilos propios (SiteHeader, Section, ProjectCard, ProjectIndex, Entries, Skills, ...)
+  scripts/launches.ts   los lanzamientos de cohetes en pixel art de los márgenes (MarginField)
   pages/                una página por ruta e idioma; solo eligen componente e idioma
   styles/global.css     tokens de diseño, base y utilidades compartidas (rejilla, .label, .slashes)
 ```
@@ -41,6 +42,10 @@ Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen e
 `/guestbook` (y `/es/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema en `public/giscus/`: `base.css` le pone la fuente Archivo y el estilo de la web, y `light.css` y `dark.css`, los colores de cada modo. Chrome no deja que giscus.app cargue ese tema desde `localhost`, así que en `npm run dev` el widget puede salir con el aspecto de giscus; en fabgs.dev sale con el de la web. Mientras `categoryId` esté vacío, la página dice «En construcción».
 
 Para activarlo: activa Discussions en el repositorio, crea la categoría «Libro de visitas» con formato *Announcement* (así solo giscus abre la discusión y los demás comentan), instala la [app de giscus](https://github.com/apps/giscus) en este repositorio y copia el `data-category-id` que da giscus.app en `categoryId`. Los mensajes se moderan desde la propia discusión en GitHub.
+
+## Márgenes y cohetes
+
+En pantallas anchas (más de 1600 px), los márgenes llevan una retícula de puntos y cuadrados rojos (`MarginField`). En la portada, uno es la puerta escondida al libro de visitas. De vez en cuando (el primero a los 30-45 s y luego cada 45-90 s), un astronauta en pixel art monta un cohete en un cuadrado; el cohete despega, abre el paracaídas en el apogeo y aterriza en otro cuadrado del mismo margen, elegido al azar, y el siguiente lanzamiento sale de ahí. El vuelo sigue un modelo físico sencillo que se calcula antes de despegar y se reproduce como una sola animación (`src/scripts/launches.ts`). Con «reducir movimiento» no se lanza nada. Para verlos sin esperar, añade `?cohetes` a la URL.
 
 ## Idiomas
 
