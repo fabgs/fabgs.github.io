@@ -3,8 +3,8 @@
  * de cuadrados de MarginField). De vez en cuando, un astronauta en pixel art
  * monta un cohete encima de un cuadrado y se aparta; el cohete despega con su
  * llama y su humo, abre el paracaídas en el apogeo y baja hasta otro cuadrado
- * del mismo margen. El siguiente lanzamiento sale de ahí, y tras unos saltos
- * cambia al otro margen. Guiño a Lucentum, el cohete del club de cohetería de
+ * del mismo margen. El siguiente lanzamiento sale de ahí o, al azar,
+ * del otro margen. Guiño a Lucentum, el cohete del club de cohetería de
  * MultitecUA, que se recuperó con paracaídas.
  *
  * El vuelo sigue un modelo físico sencillo (empuje, gravedad, paracaídas con
@@ -427,16 +427,18 @@ export function startLaunches() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const preview = new URLSearchParams(location.search).has('cohetes');
-  // En ms. Espaciado a propósito: el primero tarda en salir y luego pasa un rato
+  // En ms. El primero sale pronto, para que se vea, y luego pasa un rato
   // entre uno y otro, para que sea una sorpresa y no un adorno constante
-  const firstDelay: [number, number] = preview ? [800, 1200] : [30_000, 45_000];
-  const between: [number, number] = preview ? [1_500, 2_500] : [45_000, 90_000];
-  /** Saltos seguidos en un margen antes de pasar al otro */
-  const HOPS = 3;
+  const firstDelay: [number, number] = preview ? [800, 1200] : [10_000, 20_000];
+  const between: [number, number] = preview ? [1_500, 2_500] : [30_000, 60_000];
+  /**
+   * Probabilidad de que el siguiente lanzamiento sea en el otro margen. Sin un
+   * número fijo de saltos por lado: a veces uno solo, a veces varios seguidos
+   */
+  const SWITCH_SIDE = 0.4;
 
   let side: 'left' | 'right' = Math.random() < 0.5 ? 'left' : 'right';
   let from: HTMLElement | null = null;
-  let hops = 0;
   let flying = false;
 
   const schedule = (range: [number, number]) => setTimeout(run, rand(range));
@@ -463,9 +465,10 @@ export function startLaunches() {
     }
     flying = false;
 
+    // El siguiente sale de donde aterrizó este, salvo que toque cambiar de
+    // margen: entonces empieza en un cuadrado cualquiera del otro lado
     from = to;
-    if (++hops >= HOPS) {
-      hops = 0;
+    if (Math.random() < SWITCH_SIDE) {
       side = side === 'left' ? 'right' : 'left';
       from = null;
     }
