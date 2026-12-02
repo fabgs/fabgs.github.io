@@ -1,8 +1,5 @@
-/* Tema de giscus para el libro de visitas de fabgs.dev, modo oscuro.
-   Parte del tema oscuro de giscus y cambia los colores por los de la web
-   (src/styles/global.css): papel, tinta, reglas finas y el rojo de acento. */
-@import url('https://giscus.app/themes/dark.css');
-@import url('base.css');
+/* Colores del tema de giscus en modo oscuro: los de la web (src/styles/global.css),
+   papel, tinta, reglas finas y el rojo de acento, sobre el tema oscuro de giscus. */
 
 main {
   --color-canvas-default: #171614;

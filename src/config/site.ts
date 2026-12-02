@@ -25,6 +25,17 @@ export const giscus = {
   categoryId: 'DIC_kwDOURIRis4DMb1F',
   /** Una sola discusión para todos los idiomas */
   term: 'libro-de-visitas',
+  /**
+   * Versión del tema del widget (src/giscus/), en semver (https://semver.org):
+   * MAJOR si cambia por completo, MINOR si se añade algo y PATCH si se arregla
+   * algo. Va en la URL del tema (/giscus/<modo>.css?v=…): súbela en cada
+   * cambio del tema para que los navegadores descarguen el nuevo en vez de
+   * usar el que tienen guardado.
+   *
+   * 1.0.0 colores de la web · 1.1.0 fuente Archivo y estilo de la web,
+   * sin reacciones a la discusión · 1.1.1 sin la flecha de upvotes
+   */
+  themeVersion: '1.1.1',
 } as const;
 
 export interface SocialLink {

@@ -3,12 +3,13 @@ import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 
 /**
- * Solo para `npm run dev` y `npm run preview`. El widget del libro de visitas
- * se sirve desde giscus.app y carga el tema y la fuente de public/giscus/. Si
- * esos ficheros vienen de localhost, el navegador pide permiso antes (CORS y
- * acceso a la red privada), y el servidor de Vite no lo da. Este middleware
- * responde a esas peticiones de /giscus/. En producción no hace falta: el
- * tema sale de fabgs.dev y GitHub Pages ya manda Access-Control-Allow-Origin.
+ * Solo para `npm run dev` (`astro preview` no pasa por Vite). El widget del
+ * libro de visitas se sirve desde giscus.app y carga el tema (/giscus/<modo>.css)
+ * y la fuente (/giscus/fonts/). Si vienen de localhost, el navegador pide
+ * permiso antes (CORS y acceso a la red privada), y el servidor de Vite no lo
+ * da. Este middleware responde a esas peticiones de /giscus/. En producción no
+ * hace falta: el tema sale de fabgs.dev y GitHub Pages ya manda
+ * Access-Control-Allow-Origin.
  * @type {import('vite').Connect.NextHandleFunction}
  */
 const giscusLocal = (req, res, next) => {
@@ -39,7 +40,6 @@ export default defineConfig({
       {
         name: 'giscus-local',
         configureServer: (server) => void server.middlewares.use(giscusLocal),
-        configurePreviewServer: (server) => void server.middlewares.use(giscusLocal),
       },
     ],
   },
