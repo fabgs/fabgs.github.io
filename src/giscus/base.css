@@ -1,9 +1,11 @@
-/* Estructura común del tema de giscus para fabgs.dev (lo importan light.css y
-   dark.css, que ponen los colores). Hace que el widget hable el mismo idioma
-   visual que la web: Archivo, versalitas solo en el contador, reglas finas,
-   esquinas rectas y botones como los de src/styles/global.css. */
+/* Estructura común del tema de giscus para fabgs.dev. src/pages/giscus/[mode].css.ts
+   la junta con los colores de light.css o dark.css en un solo fichero por modo.
+   Hace que el widget hable el mismo idioma visual que la web: Archivo,
+   versalitas solo en el contador, reglas finas, esquinas rectas y botones como
+   los de src/styles/global.css. */
 
-/* Archivo, la fuente de la web (SIL Open Font License, ver fonts/OFL.txt) */
+/* Archivo, la fuente de la web (SIL Open Font License, ver
+   public/giscus/fonts/OFL.txt). La ruta es relativa a /giscus/<modo>.css */
 @font-face {
   font-family: 'Archivo Variable';
   font-style: normal;

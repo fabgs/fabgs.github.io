@@ -22,6 +22,7 @@ const { lang } = Astro.props;
   data-category={giscus.category}
   data-category-id={giscus.categoryId}
   data-term={giscus.term}
+  data-theme-version={giscus.themeVersion}
   data-lang={lang}
 >
   <div class="giscus"></div>
@@ -32,9 +33,11 @@ const { lang } = Astro.props;
 
   if (wrap) {
     const dark = matchMedia('(prefers-color-scheme: dark)');
-    // URL absoluta: giscus carga el tema desde su iframe
-    const theme = () => `${location.origin}/giscus/${dark.matches ? 'dark' : 'light'}.css`;
     const d = wrap.dataset;
+    // URL absoluta, porque giscus carga el tema desde su iframe, y con la
+    // versión del tema para que un cambio no se quede atascado en la caché
+    const theme = () =>
+      `${location.origin}/giscus/${dark.matches ? 'dark' : 'light'}.css?v=${encodeURIComponent(d.themeVersion ?? '')}`;
 
     const attrs: Record<string, string> = {
       repo: d.repo ?? '',

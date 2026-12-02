@@ -1,8 +1,5 @@
-/* Tema de giscus para el libro de visitas de fabgs.dev, modo claro.
-   Parte del tema claro de giscus y cambia los colores por los de la web
-   (src/styles/global.css): papel, tinta, reglas finas y el rojo de acento. */
-@import url('https://giscus.app/themes/light.css');
-@import url('base.css');
+/* Colores del tema de giscus en modo claro: los de la web (src/styles/global.css),
+   papel, tinta, reglas finas y el rojo de acento, sobre el tema claro de giscus. */
 
 main {
   --color-canvas-default: #f3f1ec;
