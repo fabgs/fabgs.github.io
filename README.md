@@ -45,7 +45,7 @@ Para activarlo: activa Discussions en el repositorio, crea la categoría «Libro
 
 ## Márgenes y cohetes
 
-En pantallas anchas (más de 1600 px), los márgenes llevan una retícula de puntos y cuadrados rojos (`MarginField`). En la portada, uno es la puerta escondida al libro de visitas. De vez en cuando (el primero a los 45-90 s y luego cada 2-4 minutos), un astronauta en pixel art monta un cohete en un cuadrado; el cohete despega, abre el paracaídas en el apogeo y aterriza en otro cuadrado del mismo margen, elegido al azar, y el siguiente lanzamiento sale de ahí. El vuelo sigue un modelo físico sencillo que se calcula antes de despegar y se reproduce como una sola animación (`src/scripts/launches.ts`). Con «reducir movimiento» no se lanza nada. Para verlos sin esperar, añade `?cohetes` a la URL.
+En pantallas anchas (más de 1600 px), los márgenes llevan una retícula de puntos y cuadrados rojos (`MarginField`). En la portada, uno es la puerta escondida al libro de visitas. De vez en cuando (el primero a los 30-45 s y luego cada 45-90 s), un astronauta en pixel art monta un cohete en un cuadrado; el cohete despega, abre el paracaídas en el apogeo y aterriza en otro cuadrado del mismo margen, elegido al azar, y el siguiente lanzamiento sale de ahí. El vuelo sigue un modelo físico sencillo que se calcula antes de despegar y se reproduce como una sola animación (`src/scripts/launches.ts`). Con «reducir movimiento» no se lanza nada. Para verlos sin esperar, añade `?cohetes` a la URL.
 
 ## Idiomas
 
