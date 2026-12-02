@@ -427,10 +427,10 @@ export function startLaunches() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const preview = new URLSearchParams(location.search).has('cohetes');
-  // En ms. Espaciado a propósito: el primero tarda en salir y luego pasa un rato
+  // En ms. El primero sale pronto, para que se vea, y luego pasa un rato
   // entre uno y otro, para que sea una sorpresa y no un adorno constante
-  const firstDelay: [number, number] = preview ? [800, 1200] : [30_000, 45_000];
-  const between: [number, number] = preview ? [1_500, 2_500] : [45_000, 90_000];
+  const firstDelay: [number, number] = preview ? [800, 1200] : [10_000, 20_000];
+  const between: [number, number] = preview ? [1_500, 2_500] : [30_000, 60_000];
   /** Saltos seguidos en un margen antes de pasar al otro */
   const HOPS = 3;
 
