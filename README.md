@@ -26,13 +26,13 @@ src/
   i18n/utils.ts         utilidades de rutas con prefijo de idioma
   layouts/Base.astro    <head> (metadatos, datos para buscadores, tema, estadísticas), cabecera, pie y redirección por idioma
   components/           piezas con sus estilos propios (SiteHeader, Section, ProjectCard, ProjectIndex, Entries, Skills, ...)
-  scripts/launches.ts   los lanzamientos de cohetes en pixel art de los márgenes (MarginField)
+  scripts/space/        el espacio en pixel art de los márgenes (MarginField): la escena, la física, los planetas y los sprites
   scripts/theme.ts      modo claro u oscuro en uso y aviso de sus cambios
   pages/                una página por ruta e idioma; solo eligen componente e idioma
   styles/global.css     tokens de diseño, base y utilidades compartidas (rejilla, .label, .slashes)
 ```
 
-La marca («fgs» con el cuadrado rojo) está en `src/components/Logo.astro`, que la pinta en la cabecera con los colores del modo en uso; `public/favicon.svg` es el mismo dibujo con sus colores fijos para cada modo del sistema, y `public/apple-touch-icon.png`, ese dibujo sobre papel a 180 px para los móviles.
+La marca («fgs» con el cuadrado rojo) está en `src/components/Logo.astro`, que la pinta en la cabecera con los colores del modo en uso; `public/favicon.svg` es el mismo dibujo en tinta sobre una ficha de papel, para que se distinga en pestañas claras y oscuras (el `?v=` del enlace en `Base.astro` se sube al cambiarlo, para que los navegadores no sigan con el anterior), y `public/apple-touch-icon.png`, ese dibujo sobre papel a 180 px para los móviles.
 
 `public/cv/` guarda el CV en PDF (el de LinkedIn, sin el teléfono); al cambiarlo, sustituye el fichero o actualiza `site.cv`. `public/og/` tiene la imagen que sale al compartir el enlace (1200×630, una por idioma).
 
@@ -42,13 +42,43 @@ Para añadir un proyecto: una entrada en `src/data/projects.ts`, con su imagen e
 
 ## Libro de visitas
 
-Se llega desde la cabecera, desde el botón de la sección de contacto y desde el pie (y, para quien la encuentre, por la puerta escondida de los márgenes). `/guestbook` (y `/es/guestbook`, `/de/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema en `src/giscus/`: `base.css` le pone la fuente Archivo y el estilo de la web, y `light.css` y `dark.css`, los colores de cada modo. Al compilar, `src/pages/giscus/[mode].css.ts` junta cada modo en un solo fichero (`/giscus/light.css` y `/giscus/dark.css`); la fuente está en `public/giscus/fonts/`. El widget pide el tema con su versión (`?v=…`, la de `giscus.themeVersion`, en [semver](https://semver.org)): súbela en cada cambio del tema (MAJOR si cambia por completo, MINOR si se añade algo, PATCH si se arregla algo) para que los navegadores no sigan usando la copia guardada. Chrome no deja que giscus.app cargue ese tema desde `localhost`, así que en `npm run dev` el widget puede salir con el aspecto de giscus; en fabgs.dev sale con el de la web. Mientras `categoryId` esté vacío, la página dice «En construcción».
+Se llega desde la cabecera, desde el botón de la sección de contacto, desde el pie y por la puerta roja que hay a la derecha del nombre en la portada. `/guestbook` (y `/es/guestbook`, `/de/guestbook`) usa [giscus](https://giscus.app): los mensajes son comentarios de una discusión de GitHub Discussions de este repositorio, y para escribir hay que iniciar sesión con GitHub. La configuración está en `giscus` de `src/config/site.ts`, y el tema en `src/giscus/`: `base.css` le pone la fuente Archivo y el estilo de la web, y `light.css` y `dark.css`, los colores de cada modo. Al compilar, `src/pages/giscus/[mode].css.ts` junta cada modo en un solo fichero (`/giscus/light.css` y `/giscus/dark.css`); la fuente está en `public/giscus/fonts/`. El widget pide el tema con su versión (`?v=…`, la de `giscus.themeVersion`, en [semver](https://semver.org)): súbela en cada cambio del tema (MAJOR si cambia por completo, MINOR si se añade algo, PATCH si se arregla algo) para que los navegadores no sigan usando la copia guardada. Chrome no deja que giscus.app cargue ese tema desde `localhost`, así que en `npm run dev` el widget puede salir con el aspecto de giscus; en fabgs.dev sale con el de la web. Mientras `categoryId` esté vacío, la página dice «En construcción».
 
 Para activarlo: activa Discussions en el repositorio, crea la categoría «Libro de visitas» con formato *Announcement* (así solo giscus abre la discusión y los demás comentan), instala la [app de giscus](https://github.com/apps/giscus) en este repositorio y copia el `data-category-id` que da giscus.app en `categoryId`. Los mensajes se moderan desde la propia discusión en GitHub.
 
-## Márgenes y cohetes
+## El espacio de los márgenes
 
-En pantallas anchas (más de 1600 px), los márgenes llevan una retícula de puntos y cuadrados rojos (`MarginField`). En la portada, uno es la puerta escondida al libro de visitas. De vez en cuando (el primero a los 10-20 s y luego cada 30-60 s), un astronauta en pixel art monta un cohete en un cuadrado; el cohete despega, abre el paracaídas en el apogeo y aterriza en otro cuadrado del mismo margen, elegido al azar, y el siguiente lanzamiento sale de ahí. El vuelo sigue un modelo físico sencillo que se calcula antes de despegar y se reproduce como una sola animación (`src/scripts/launches.ts`). Con «reducir movimiento» no se lanza nada. Para verlos sin esperar, añade `?cohetes` a la URL.
+En pantallas anchas (a partir de 1600 px), los márgenes que quedan a los lados de la columna son un trozo de espacio en pixel art (`MarginField` y `src/scripts/space/`). En el móvil y en pantallas normales no existe. Todo lo que se mueve lo hace por física, sin animaciones grabadas:
+
+- **Planetas.** Seis sistemas por margen, de varios tamaños. La mayoría van solos; unos pocos tienen compañero (una luna, un planeta doble) y giran uno alrededor del otro por su gravedad. Dos tienen un satélite en órbita, que pasa por delante y por detrás. No están quietos: van por dos carriles que se cruzan, los grandes por el de fuera y los pequeños junto a la columna, en sentido contrario. Es lo que se vería desde un punto que gira entre dos órbitas vecinas alrededor de una estrella lejana: la de dentro adelanta y la de fuera se retrasa. Y como ninguna órbita es un círculo perfecto, cada planeta dibuja además su epiciclo, una elipse el doble de alta que de ancha: se acerca y se aleja, corre y se frena, cada uno con su tamaño y a su ritmo (la solución de las ecuaciones de Hill, en `stepBodies`). El que sale de la vista por un extremo vuelve a entrar por el otro. Dos licencias: todos los planetas de un carril avanzan de media igual de deprisa aunque no vayan por la misma línea, para que no se alcancen, y al cohete no se le aplica el giro del marco, porque sus vuelos duran segundos. En los márgenes estrechos las parejas se juntan para que quepan los dos carriles.
+- **Cohete.** Hay uno por margen. Un astronauta lo monta, despega y vuela: la gravedad de todos los planetas curva su trayectoria, el aire del planeta de destino hincha el paracaídas y se posa balanceándose. Antes de despegar se simulan cientos de lanzamientos (inclinación y segundos de motor) con la misma física, con los planetas moviéndose, se clasifican por tipo de ruta y se sortea cuál volar: directa a otro planeta, con la asistencia de un planeta por el que pasa cerca, una gira junto a varios, o ida y vuelta rodeando otro planeta. Si su planeta está a punto de salirse de la vista, se va antes a otro. Guiño a Lucentum.
+- **CanSat.** En uno de cada tres vuelos, más o menos, el cohete lleva un CanSat (un satélite del tamaño de una lata de refresco): lo suelta poco antes de entrar en el aire del planeta de llegada, baja con su propio paracaídas, más despacio que el cohete, y se queda un rato en el suelo con la baliza encendida.
+- **Telemetría.** Al pasar el ratón por encima del cohete salen sus datos: en vuelo, el tipo de ruta, y la altura y la velocidad respecto al planeta que más tira de él (en píxeles del dibujo y píxeles por segundo); en tierra, la cuenta atrás.
+- **El cielo de verdad** (`sky.ts`). Las estrellas no son puntos al azar: son las 1336 más brillantes que se ven desde España, del Yale Bright Star Catalog (`stars.ts`, generado a partir del catálogo), con su brillo y, las más brillantes, su color. Cada margen es una tira del cielo de esa noche a las once mirando al sur: arriba, la Polar; en el margen izquierdo, lo que queda hacia el este, y en el derecho, hacia el oeste. En diciembre, por ejemplo, Orión y Sirio salen a la izquierda. Al cargar la página están donde les toca; luego el fondo se desplaza, y las más débiles, que van en una capa más lenta, se van quedando atrás. La Luna del planeta azul se pinta con la fase que tiene ese día. Y en las noches de las grandes lluvias de estrellas (Cuadrántidas, Líridas, Eta y Delta Acuáridas, Perseidas, Oriónidas, Leónidas, Gemínidas y Úrsidas) caen más fugaces sueltas, la lluvia lleva hasta seis veces más papeletas en el sorteo y, cuando sale, se ve su nombre. Son cuentas sencillas, sin efemérides: la fase sale del mes lunar medio (puede irse medio día) y las lluvias, de la fecha habitual de su máximo. Con `?fecha=AAAA-MM-DD` en la URL se ve el cielo de otro día.
+- **Profundidad.** El espacio no es plano: lo que llega viene del fondo, pasa por detrás o por delante de los planetas y se ve más pequeño cuanto más lejos está. El fondo son capas que se desplazan solas a distinta velocidad, y también al hacer scroll: el cielo, dos capas de estrellas, unos planetas lejanos y un gigante en penumbra.
+- **El borde.** Donde el espacio toca la columna, la página lo muerde con dientes cuadrados en pixel art, del color de la sección que haya a esa altura.
+- **Pixel art de verdad.** Todo se dibuja sobre la misma rejilla, también lo que gira: el cohete, el astronauta, la vaca y el CanSat se mueven de píxel en píxel y su dibujo se gira sobre la rejilla de 15 en 15 grados (`rotate` en `sprites.ts`), en vez de girar los píxeles.
+- **Visitas.** Siempre hay algún asteroide y alguna estrella fugaz. Lo demás sale de un sorteo cada 12–30 segundos, con más o menos papeletas según lo raro que sea (la tabla `EVENTS` de `scene.ts`):
+
+  | Evento | Nombre | Papeletas |
+  | --- | --- | --- |
+  | Un cometa que viene del fondo | `comet` | 22 |
+  | Lluvia de estrellas fugaces | `shower` | 18 |
+  | El platillo del gato alienígena, que se lleva una vaca del planeta azul. Si se asusta a medias, la vaca baja en paracaídas | `ufo` | 16 |
+  | Una nave de caza que llega de un salto, se para y vuelve a saltar | `fighter` | 14 |
+  | Un enjambre de asteroides | `swarm` | 10 |
+  | Una bandada de bichos que cruza en grupo esquivando los planetas. Nadie la dirige: cada uno solo se aparta, se arrima y ajusta el rumbo a los que tiene cerca (*boids*) | `flock` | 10 |
+  | Un asteroide de oro | `gold` | 5 |
+  | Tres platillos en formación, muy lejos | `convoy` | 3 |
+  | Una escuadrilla de tres naves de caza | `squadron` | 3 |
+  | Una estrella del fondo que estalla | `supernova` | 0,5 |
+  | Un asteroide con una rosa, guiño a «El principito» | `rose` | 0,25 |
+
+Cada visita es distinta: hacia dónde va cada carril, el orden y el sitio de los planetas, sus epiciclos, las rutas del cohete y lo que toca en el sorteo cambian en cada carga; y el cielo, con la fecha.
+
+Con el ratón: un clic en un planeta manda allí el cohete (en el suyo, lo hace despegar), un clic rompe un asteroide y otro espanta al platillo, a las naves o a la bandada, que se dispersa y se vuelve a juntar. El botón de arriba a la derecha pausa la animación y recuerda la elección; con «reducir movimiento» empieza pausada. Para verlo todo sin esperar, añade `?cohetes` a la URL; para ver solo un evento, su nombre: `?cohetes=supernova`.
+
+Dónde está cada cosa: `flight.ts`, la física (gravedad, motor, paracaídas, órbitas, carriles y la búsqueda del lanzamiento); `planets.ts`, qué planetas hay en cada margen, por qué carril van y cómo se pintan; `sky.ts` y `stars.ts`, el cielo de verdad; `sprites.ts`, los dibujos del cohete, el platillo y demás, y las letras de los rótulos; `scene.ts`, la escena que lo junta todo y lo dibuja. El script solo se descarga en las pantallas en las que hay márgenes.
 
 ## Idiomas
 

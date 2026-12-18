@@ -214,9 +214,8 @@ a {
   color: var(--red);
 }
 
-/* En pantallas estrechas, un cuadrado rojo pequeño en la última columna es la
-   puerta al libro de visitas. En las anchas la puerta vive en el margen
-   (MarginField) y aquí no hay nada. */
+/* Un cuadrado rojo pequeño en la última columna, a la derecha del nombre: es
+   la puerta al libro de visitas. */
 .hero .mark {
   grid-column: 11 / span 2;
   grid-row: 1;
@@ -226,13 +225,6 @@ a {
   max-width: 4.5rem;
   aspect-ratio: 1;
   margin-top: 0.6rem;
-}
-
-/* Especificidad extra: el componente Door fija display: block con estilo propio */
-@media (min-width: 100rem) {
-  .hero .mark.mark-door {
-    display: none;
-  }
 }
 
 .hero p {
