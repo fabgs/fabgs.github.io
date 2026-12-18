@@ -1,0 +1,83 @@
+/**
+ * Las estrellas de verdad: las 1336 más brillantes que se ven desde España
+ * (hasta la magnitud 5, declinación de -45° para arriba), sacadas del Yale Bright
+ * Star Catalog, 5.ª edición (de dominio público; pasado a JSON por
+ * github.com/brettonw/YaleBrightStarCatalog). No se toca a mano: lo genera un
+ * script a partir del catálogo.
+ *
+ * Cinco caracteres por estrella, en base 64 con el alfabeto de abajo: dos
+ * para la ascensión recta (las 24 horas en 4096 pasos), dos para la
+ * declinación (de -45° a 90° en 4095 pasos) y uno con el brillo (en pasos de
+ * media magnitud desde -1,5) por cuatro más el color (0 azulada, 1 blanca,
+ * 2 amarilla, 3 anaranjada). Van de la más brillante a la más débil.
+ */
+export const STAR_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+export const STAR_DEC_MIN = -45;
+export const STARS =
+  'SANaBmCebOxpntMOFrION_RcMUaXzRPyY2T07ZiVMRdKXr-IzXjyQCUUsinW9PHSV3LqzZbCbAYSnHmYu1DwYOdYWYOgi5YO8UxY' +
+  'iav2cJFs9ddgymeTDI0dxFFCckystcu_A9dP_qodRrdGcRBM0cUNkcdZOROeFqgdeqphncGw_pdydI3cB8MzePJUacAYjHcDGmNf' +
+  'PdQwcloEGenm4efu5bSdIXovcfhcPd2VoadYXAwfBzwIeOwVMcpjh_cv2tvfVgCYgFgpZiAaxXhjvvXhs5FFim6BWgqsKngdbwDh' +
+  'BLBSi5-aBivOC1g9gipjtzN4hfuuyg41y_hTvHcg3ZlbiChyHg9jcigIGXRjd9fEhsUQUgOyM4hgtNBgyyHLhbjeviowQ4gP_m-g' +
+  'q6L8gFGfMhPGFLghiKPip-YYiD0x4hlGeDhn8A5gNNlDiutDqgTbDwinViKiw8HMi0uaXirTTljrvyfijlD7hnmNuhO6SiksBfhm' +
+  'vRXgmpkB0kNsS7lusuHmVrJ0lsgkUlxQJSmsRH9kAmcikixahmOmLfmKakckKHgwk0rquk6GNslRBgAnUNkclKloTkqnI9krnJNk' +
+  'zGLXlT4ZQkifnfk5aSslIOusm8ljqmKlO7nhVNgk67VLmR9hPmaCgmmNbqGlwRG6my6b6kFwl6lPAfWkgdKnmjgKWmJ6r_kdxqbm' +
+  '6ZDokQ6HFkSzKCkmxnflvdCUlGMT7nk4BNkbqpAno73YlzO1Zms-DTk0Cilm2ROVlXzYJmc4NqmwyD6nPmEYmY8lonn-BYkX-sGl' +
+  'uAhGluAmymNoo4kRrA3kZdt1ltu0ekyCIikM4YolNlKuntPZxm4ljqmvjDxm_F6Imo9CEk11U8k5S2xkH7COlrfTHmyok1kT-A0r' +
+  'w9T9qBwj9qlnIsquUJfo9GN1pQqgAroMJWrpHxSqN6NpogswXpy-IOqt4A1pU3Jjqd-cppv9Qtq7Kw6qObUMoSBbcpWryHqzzWzp' +
+  'kNVDppBAJoFFzgoXaYYqieW8rIPnvrL8c2p8haeoD7AzrFCjWpk3BkoqrDIovZieq3WypqCMwvpbagbpy8TBoDDQgqbbprpyOlJo' +
+  'HQW3pKtbQoSwIGroslIq1SekreKlBqt_cKr85g_qEoNyqoGoeqykLVqWEZsrZ1aBpbAdRo840tqL8ebqTkfwpqNTtoslnyq7IYRp' +
+  'J7QtqO5aCoezGPqvAOCpPbOTpA3RJqLeFUoeMOVqo-EJrEXsYqUpg5qtADUow83zp2JPYqTedLpmwjuqppIAqDvRdqJHZnqOHSFo' +
+  'PUKspSWlbpYKrrpZXCKpUrDVqbJPeqfmWLpEEcmqtGBQr9bpZoHkiQoKMgvo3AcQpLjcvqh2Uppliz2oBpu4opuHOo9wLTqZazOp' +
+  'qDcppXRFmoh2UpppPjIp5yNcpI4LBrM8X_o-GW5qKAgwov6jMqP2OnpfYr-qqRXdp1IYXqNFWfoP_vEqnZWOo4OqJr4qnXpE9Qcq' +
+  'JeQ2qU_CGqwVZ3pJNZ8o5MKtq9ARvrNcozrrpeapveWnovuwSq7-xBpHmv0uLsdpu6_hWtKBphty4LCuzbuou3Gc4s3dQ1t8EtKt' +
+  'S2fFtT0iguz_t2t18rfuIbqmuaRxUtbjevupjaVtpjaVtvGrJsPEUGsPnLcub1NWvMQG2uY2mxtsDWRs0xeHv_ArWuJ-kosdClju' +
+  'lQBYswVi9s002ouL8c5uev2Mvp6hzsxDfpu7oUrsQ_FfuTVIpsbVBXtcIZvsqhcwtxkRbuLSBSuv1m_uwnLWsChnltIiHmtKCg4s' +
+  'MXOjuOuEhuSaJ3uhf2aslSAGsYpWbsaWhqukDCqunQSptqiHfsH2RHug5VBtrjrSs1Ll9uWeTfs1AV0tK0YLtZxUyuplOUutWj_s' +
+  '4tX0tMSTvsUgQzuzoM4tBLAotXUd8ueZaUt34o2tHwuVuRoMNujvvXtqRFZs8vgguLvFNvP-BCuSOF7sUnHntq-LisPon5uXHEmu' +
+  'YCpItwCWuszvCFs7-Auu-XLzuFf3qtQqSXu2Br8uFVLWvnNDbsGHlYtXlIMujyvZtqwxFtrNMHszrAQs2pjut84O5v_-YltMsTys' +
+  'Xai9ugYJntyqceuyvSnu5hq8u8PVRsNfx-ufYYbvwQWhu20assKomTsLDr8sLMSGtydqKvIas2teRYMsmQDYsmdt6tnSEquCHg1u' +
+  'URiFvEntXsHGVfsNLbvuSaPovXUBHuk3c0v4RNKtdVMquecM9tmDSft4_euu58xMvETo9tIHKItO-ZvuqLd7vHJCcuJYbduzGDXt' +
+  'zHCsu3pIkv7_AmvHTsqtQHZ6tS1N7saSOTugPZeu1IBfu5_hft7YnOu_HYAtLVsRtOZRouXAA9tpekMs3YJWt_IqWsRSe6sTMVGt' +
+  'qZNauqkiEuBezKsQMgXuXAYCtsSEov7bRpuKNELuugJ4t8eIhsKEgrsT9kZtmErLsk3FAvl6QduyCfEt7VwXt8vbGtOtYJsVMKft' +
+  'sMpcsJTxvsPJUasb6muu9KF6u-DRBuLzf5tw73JsyGTFu2pzMt3Xj5u9-SevHlnftJosLsKFKUtktFrtq9D5ssEE4sst8Nu06k7v' +
+  '4yoAs6Fsts2IPauDE-NyDGruwHTOxwMQaJxMTo5zWWpzzX8a9xb4Gnzmk5NzEsZryQArGzhgo8xjMijxlaWExrEqowvLPOxHVaIx' +
+  'I5A7yJgLFwMXbQxNvRLwiYCSx3ac-y69OwwCzZEyGlZWwJpVhxL1gJxMjgNwUmjByfsFQwsDNdy4_NWy9pAtx-lYWyK9tMwLXZjw' +
+  'Lzd1xNE0xwONPFwZp74yujHLxu9DByztAGx6ByTx61z9x7HlDx8EGAw_Cp1wKBg7wXQW8we-U8yybm0z17wJxCnHawZagOzhbNqx' +
+  'pGnDxMeMAzT7ZkyXZO6ynoArwp96NxrALcy3CUzyDKvexFbWpwRbKPwpsBKzuRPPxw4mbyVuT6yozHCyuhXTy5_djy6AFrwH7COx' +
+  'IheryQsjUySjxByBplUwJXsFyK4fzyM7ZjxN7PMwP5EnwXfYGwhNiuylnB0wux-XxwZfMwx_nKxyGd9xzZnay0TUuw7_r8zBujOy' +
+  'F6ZhyQvErySgNQwbBaEy0dd3y0fdny1VEnw-zDawOxeJzjHStxtEaJwNBSwxVcWcydWBUxuRLVxzSn4w1v6Kw-IQ-w-fLjzTgJgw' +
+  'VvMNwoIWUy-egbxAGSfzO4Z1wPwe8xTKjqyeJkRxnkIFzuthtyv8jpx9s5Ey-LF6yCjgbyKDPmzQWcVwdce5xmXCmwr4Mlw3dS8z' +
+  '79VUxCKY7zLWRtyRsMsynKb1xqEY0x2Zkly3Rcex4zl4w7uuFyAqMXzEhX7yREXgxV9CNyXEW6yz8hBzMeBfxN4PtwUMKxxV2Cjy' +
+  'WKD9xYAByysGLKxwFV9xzX4Gy0MY1yHhF-yN7WsyZGhvym4jbx68Cmy8eqUy9AFwwHWMixI6jGyKN0ZzNOuzxNRWJySIWeyeFTmx' +
+  '9oKFyQicEwQ4xTxRQF5wYZtyxbAmCxd2Khx0StIxL2cvxR9bmyVAC6wbBVKwn4TRx4paFx7SoKy_POcwReYzwUZIowUzJCwZjuAx' +
+  'dJhExkxdnxrvL1y4UJez7DFsx_NWLxDMjmyHejMyMKHOyZTESy1d1gy3Wwox4bP8y5SLAy8BpxwA0mxxGo1SxPhn5ymMO_xp2eqx' +
+  'uZm8w1NIdy2Cihy9pZyz95swxCOozwHol8zQAT4yUVEwwfee6y3cmow9gXJwB_sOwFb28xJVxPwOJlJyRkKcwT_bByl8t4xoNiGy' +
+  'ojL9wpCD3wpmABwuhS7xvdIJx_wwlyALNHwNiEhySr50zZhmlynoeYyrlJ4x4Tr6z-obYyYTnjyZi2byk-Fsw533IyPFXSwZbUxx' +
+  'rzb_wwXH2y5Vgiz7mrZw7wsyw_hIAwJqCPyPtibwYXJFzvN3ix1Dgvw1dIMzJ6DpyOiWzwO6TCwUnH3yaUu9xqYJVwrOIGwycgEy' +
+  'zCCJyzl0ex3qiLy79VUxRSSAwXIz0yZTUBxa5PJwdMDuynWdYyn50lzpIC-w0TJiw-QglxAPSoyAxnqxLftLxVVMnxzoNxw22mCy' +
+  'FDW2yOwR4wUZIowXSR6yYtDmxphQkyqWpdxvBRfwwBTlxygXVxChxYyH-fcxH-fcxIgoHyKP3JxQLe4wdkY0xeBgSzqNhsyr6RXx' +
+  '8VtxxNefkxTaIHzT3sqxUPH4whxCYwp1AKxqRJIwwBXawwVZeyxfBSy1YifxDSg_yKZJqwMLcXxNHaJwSbblxUCGqyk90Azs4QOx' +
+  'uInAxwzIhy9htDyDLfTyHRidwKqJ9wR1aBwTTI2wTfD7wXQfgxgCYexhwRiykfvQzySxeyz2Vfx7zV_w_6hQzE4QRxJUszwQSOQx' +
+  'YfzcxpxFBywAdRy4EGDy54tmwNicowSeLyxVZUrzZtXiyxDRGy0H2Wy26cSx5pMHwFiHcwL2cTyMac4xZCHqyZOKvykGSXzwOHUx' +
+  '0bjoy4daIx5rRnx60UUw8nMaz9yKsyH8oIxH_ZjwUYJUwarZJze-QswfIE3wkNskxxTObx1KI3yELxayGetKzLVohyOMoVyOPLRw' +
+  'OqU0zcZkfydEpzx1FZWy4zGFx9F9Tz-0Lbx-5BIxV1PNyY9JBzx4RCxBavLwJXS7wKKDgwOTVJwfVMoyjdokxlCGNwtEBQwuFVHy' +
+  '3rRFx5syww55MZy5-i9xD01oyNAcFzPnnBzb0lWxdbUKzg7dxyjfMqyk-lqzp3MAz0Flqw4Ar2w8y8vyFDeexGxOHxHHBAxHnLYy' +
+  'V2A9xcJofxmDtrxp5E4wy0BYw-K1nyB-QT2DiiQ1IQwN2Oykl0YH1Y3j5Nw2oLr71qSfR3qzrJ0rEmo2v_KD02QPS09qha2CXUy3' +
+  'SHZJ3Z1KJ0esT62mXIL3q3P81xdwX1zZfe01fDW3MCdA1NAmu2O5Sf0PqWN2V8EU0eMnb1iodl3rfHx02Bhd02nM513tqX0FPgh1' +
+  'KaT72NVPZ1Rwpe2TaKS2VPG91Y4Pq2Z-IL1bjek1ibQ03sBJb07H3n27XBv276Xj28hjO1Aqe63B4tR0ItRJ1KDzW1Lvdm1PER61' +
+  'Q22M0Ye1J1Y6Qz2hEtx2i_ib3jdX73u-171_7ts3BPFs3NZR70ZkoH2hAhl1hjgD0mJmK2mmUR2nRh63oGhM3uvJ-0vkCV1xILm2' +
+  '2InX07niw0CXyT1FtnR1I1lj2Nxcu1P6ho0RwOo2cVO_3kVmi1lv6F2okAP0qSmP2rpV01s3rI1tYTV3uHlB0xK0a2yb3I23DfY0' +
+  '47B_18CQR0_MM51CcxS2D5q21FDee0F7qT2I3W72OHEz2SYLw0TECi0WSFq2Yuu81bqBm2ebQM3lzhO1nKb11qxgJ1sfz82vhGT0' +
+  'yDh-2yaKj2yiSk21SI6217rh1EBYP3FgpZ0HGPt1I50c0LSZu2UbDL0Vttv1cCv31cO5O2dXXD2sHax33hrM04NL7167Xu3FMKq3' +
+  'LorX0UAKb1fWZQ1jNDa2rqj-2sswP1zXJX28mBt29oxf0-Isk3G7X_2N8nk1PLdL0Phg-2mOdE2nMZN2v3AU2w7W720vL-2_8Tp2' +
+  'GGlj1Ii4m1LUQe2PsFU0SExg1eJkR1tjFK0uxvf1vRLD1x-Ec0ynDv1_bxI2Dqq62I0Kq2M5nG2Okfu0UueG3XMNx2aaJC2h3aL0' +
+  'qmOk0uxvf1v6Bk38an20_9vw0AgOA1CLtf0GfPg0IqfT1XGHU2XzIN1cVIV3q0DC0tK0N10pnC22-UI3D0Oa2G2H90Q5T83Skqt1' +
+  'TMn-3Ualu1iYfZ2irj72sZsh3x8Ra23jFU25jnm29IZg1HOoY1MFVU2NZL10POWC2PibV0RHss3cYNV2faCI2iQFO0k4fa3l0Nn3' +
+  'oqGZ1tlbX12qT923VhU26hzf3-rxF0TITU2jSoX2nVEq0oDRT0q6L80yXtX21JuM13clo27IF61H9mA2LKBb1Lllu2QONh1VVTl2' +
+  'itwD1oVhH1yrkk2y9Dx11wmy0_SjQ2ANQW2B8rn1Eeok0F5js2LcfF1NTnS1OMfz2UeOG2Vfig2YsDD2Z4KA1acMU3dkIZ1hj2h2' +
+  'iTiY1kMXE1nJdH0nYJR1nmUP2pFQc1rNQk1sMAd01Knk08_p33-iV70Eipi2I9p31LliT2OcWN0PKUz0QFQU0Qic-0elWs2gugr2' +
+  'hLiQ1hW2I3jEKY2qkvS1rc5P1w6fv30USA008gD01-ci12rsi09Ls63_YrV2TqMU0UD8Z3g6W52pZ5_3pzKD2shM72wEfk1zdMW2' +
+  '1KxO3J5lb0L8dF2PzDv2ULOc3VDiB1YRXv2Zbas2bv0a0j_KT3k5Mv2mlHW0wikO3zvjY01_mx1Dkw71EbqX2Fwho1JQsl0Qzyf3' +
+  'TgJs0XHPb3j8b32kOm91tecA3whKG2xExN1ygXU1-LQx0-cy23-2kL3EkTl2FK140Obdk1ObnD3Pxvv1SRFD3SzTU0T0Zu2UlxK1' +
+  'V7N22WpAI0dXYO1eWp82iAq33qpBj2qvje0ydKl2y9Dx1zSwr20vlU11iGJ27DFM3J4GM0KjyT2Noty1NreL2OWXB0SgOr2TRc_3' +
+  'YfAE0ZqYk2cl2E2eXEM3gvlA2hNiD1q0JE3rCda2r6170uPd53wVp720Net002ea140qK09WwU2_GOm1';

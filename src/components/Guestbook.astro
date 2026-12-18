@@ -47,9 +47,8 @@ const ready = giscus.categoryId !== '';
     <a href={getRelativeLocaleUrl(lang, '')}>{t('guestbook.back')}</a>
   </p>
 
-  <!-- El mismo campo de los márgenes que la portada, sin la puerta: aquí ya
-       estás dentro, y se vuelve con el enlace de abajo -->
-  <MarginField lang={lang} door={false} />
+  <!-- El mismo espacio en los márgenes que la portada -->
+  <MarginField lang={lang} />
 </Base>
 
 <style>

@@ -76,6 +76,8 @@ export const ui = {
     'guestbook.note':
       'Messages are stored as a public GitHub Discussion in the repository of this site, through giscus.',
     'guestbook.back': '← Back to portfolio',
+    'space.pause': 'Pause the animation',
+    'space.play': 'Play the animation',
     'footer.made': 'Built with',
     'footer.source': 'Source',
   },
@@ -126,6 +128,8 @@ export const ui = {
     'guestbook.note':
       'Los mensajes se guardan como una discusión pública de GitHub en el repositorio de esta web, a través de giscus.',
     'guestbook.back': '← Volver al portfolio',
+    'space.pause': 'Pausar la animación',
+    'space.play': 'Reanudar la animación',
     'footer.made': 'Hecho con',
     'footer.source': 'Código fuente',
   },
@@ -176,6 +180,8 @@ export const ui = {
     'guestbook.note':
       'Die Nachrichten werden über giscus als öffentliche GitHub-Diskussion im Repository dieser Website gespeichert.',
     'guestbook.back': '← Zurück zum Portfolio',
+    'space.pause': 'Animation anhalten',
+    'space.play': 'Animation fortsetzen',
     'footer.made': 'Erstellt mit',
     'footer.source': 'Quellcode',
   },
