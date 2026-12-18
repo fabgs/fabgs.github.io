@@ -4,9 +4,9 @@ import '../styles/global.css';
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { languages, defaultLang, useTranslations, type Lang } from '../i18n/ui';
+import { languages, locales, defaultLang, useTranslations, type Lang } from '../i18n/ui';
 import { stripLocale } from '../i18n/utils';
-import { site } from '../config/site';
+import { site, services, socialLinks } from '../config/site';
 
 interface Props {
   lang: Lang;
@@ -18,10 +18,46 @@ const { lang, title } = Astro.props;
 const t = useTranslations(lang);
 const description = Astro.props.description ?? t('meta.description');
 const langs = Object.keys(languages) as Lang[];
+const otherLangs = langs.filter((l) => l !== defaultLang);
 const path = stripLocale(Astro.url.pathname);
 const canonical = getAbsoluteLocaleUrl(lang, path);
-// Imagen al compartir el enlace (LinkedIn, WhatsApp...): public/og/og-<idioma>.jpg, 1200x630
-const ogImage = new URL(`/og/og-${lang}.jpg`, site.url).href;
+// Imagen al compartir el enlace (LinkedIn, WhatsApp...): public/og/og-<idioma>.jpg,
+// 1200x630. Los idiomas que no tienen la suya usan la del idioma por defecto.
+const ogLangs: Lang[] = ['en', 'es'];
+const ogImage = new URL(`/og/og-${ogLangs.includes(lang) ? lang : defaultLang}.jpg`, site.url).href;
+
+// Datos estructurados (schema.org) para los buscadores: quién es la persona de
+// este sitio y cuáles son sus otros perfiles. Es lo que deja a Google unir el
+// nombre completo con fabgs.dev, GitHub y LinkedIn.
+const home = getAbsoluteLocaleUrl(defaultLang, '/');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      url: home,
+      name: site.fullName,
+      alternateName: [site.name, site.domain],
+      inLanguage: langs,
+      publisher: { '@id': `${home}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${home}#person`,
+      name: site.fullName,
+      alternateName: [site.name, 'fabgs'],
+      url: home,
+      image: ogImage,
+      jobTitle: 'Software Engineer',
+      description: t('meta.description'),
+      address: { '@type': 'PostalAddress', addressLocality: 'Alicante', addressCountry: 'ES' },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad de Alicante', url: 'https://www.ua.es/' },
+      knowsLanguage: ['es', 'en'],
+      sameAs: socialLinks.map((s) => s.href),
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -29,39 +65,76 @@ const ogImage = new URL(`/og/og-${lang}.jpg`, site.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      /* Modo claro u oscuro elegido con el botón de la cabecera (ThemeToggle).
+         Va lo primero, antes de pintar nada, para que no parpadee el otro modo.
+         Sin elección guardada no se pone nada y manda el sistema. */
+    }
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content={description} />
+    <meta name="author" content={site.fullName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.domain} />
-    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+    <meta property="og:locale" content={locales[lang]} />
+    {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={t('meta.ogAlt')} />
     <meta name="twitter:card" content="summary_large_image" />
+    {
+      services.googleSiteVerification && (
+        <meta name="google-site-verification" content={services.googleSiteVerification} />
+      )
+    }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="canonical" href={canonical} />
     {langs.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, path)} />)}
     <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLang, path)} />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     {
-      /* Redirección por idioma del navegador, solo desde la versión por defecto.
-         La elección explícita del selector (localStorage) tiene prioridad. */
+      /* Redirección por idioma, solo desde la versión por defecto: a la
+         elección explícita del selector (localStorage) o, si no hay, al idioma
+         del navegador, cuando el sitio lo tiene. */
       lang === defaultLang && (
-        <script is:inline>
+        <script is:inline define:vars={{ otherLangs }}>
           (function () {
             try {
               var pref = localStorage.getItem('lang');
               var browser = (navigator.language || '').slice(0, 2).toLowerCase();
-              if ((pref || browser) === 'es') {
-                location.replace('/es' + location.pathname + location.search + location.hash);
+              var want = pref || browser;
+              if (otherLangs.indexOf(want) !== -1) {
+                location.replace('/' + want + location.pathname + location.search + location.hash);
               }
             } catch (e) {}
           })();
         </script>
+      )
+    }
+
+    {
+      /* Estadísticas de visitas (GoatCounter): sin cookies y sin datos personales */
+      services.goatcounter && (
+        <script
+          is:inline
+          async
+          data-goatcounter={`https://${services.goatcounter}.goatcounter.com/count`}
+          src="https://gc.zgo.at/count.js"
+        />
       )
     }
   </head>

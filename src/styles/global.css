@@ -26,11 +26,16 @@
   --on-red: #ffffff;
   --rule-w: 1px;
   --gutter: 1.5rem;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
+/* Modo oscuro. Los mismos valores van dos veces porque llegan por dos caminos:
+   el sistema está en oscuro y no se ha elegido nada (primer bloque), o se ha
+   elegido oscuro con el botón de la cabecera, que pone data-theme en <html>
+   (segundo bloque; ver ThemeToggle y el script del <head> en Base.astro).
+   Al cambiar un color, cámbialo en los dos, y en src/giscus/dark.css. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --paper: #171614;
     --paper-alt: #1f1e1b;
     --ink: #e8e5de;
@@ -41,7 +46,22 @@
     --red: #ff3b30;
     --red-strong: #ff6a61;
     --on-red: #171614;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme='dark'] {
+  --paper: #171614;
+  --paper-alt: #1f1e1b;
+  --ink: #e8e5de;
+  --ink-soft: #aaa69d;
+  --ink-faint: #75716a;
+  --rule: #e8e5de;
+  --rule-soft: #34322e;
+  --red: #ff3b30;
+  --red-strong: #ff6a61;
+  --on-red: #171614;
+  color-scheme: dark;
 }
 
 /* ---------- base ---------- */

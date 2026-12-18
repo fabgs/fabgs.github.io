@@ -1,4 +1,5 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../config/site';
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -12,9 +13,10 @@ const t = useTranslations(lang);
 
 <footer class="site-footer">
   <div class="container label">
-    <span class="copy">© {new Date().getFullYear()} {site.name}</span>
+    <span class="copy">© {new Date().getFullYear()} {site.fullName}</span>
     <span class="made">
-      {t('footer.made')} <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+      <a href={getRelativeLocaleUrl(lang, 'guestbook')}>{t('guestbook.title')}</a>
+      · {t('footer.made')} <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
       · <a href={site.repo} target="_blank" rel="noopener">{t('footer.source')}</a>
     </span>
   </div>

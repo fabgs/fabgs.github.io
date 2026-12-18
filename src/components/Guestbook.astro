@@ -16,7 +16,7 @@ const t = useTranslations(lang);
 const ready = giscus.categoryId !== '';
 ---
 
-<Base lang={lang} title={`${t('guestbook.title')} · ${site.domain}`}>
+<Base lang={lang} title={`${t('guestbook.title')} · ${site.fullName}`}>
   <section class="hero grid-12">
     <span class="index label">{site.domain} — {t('guestbook.title')}</span>
     <h1>{t('guestbook.heading')}<em>.</em></h1>
