@@ -1,0 +1,33 @@
+---
+/**
+ * La marca: «fgs» en minúsculas geométricas de trazo grueso, con la barra de
+ * la f entrando en la g y el cuadrado rojo del sitio arriba a la derecha.
+ * Va en línea para pintarse con los colores del modo en uso. El mismo dibujo,
+ * con sus colores fijos, es public/favicon.svg; si cambia uno, cambia el otro
+ * (y public/apple-touch-icon.png, que es ese dibujo sobre papel a 180 px).
+ */
+interface Props {
+  /** Lado en px. Por defecto, 26 (la cabecera) */
+  size?: number;
+}
+
+const { size = 26 } = Astro.props;
+---
+
+<svg class="logo" viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M2 12V4a2 2 0 0 1 2-2h1"></path>
+    <path d="M0 5h7"></path>
+    <path d="M6 5h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path>
+    <path d="M9 7v6a1 1 0 0 1-1 1H4"></path>
+    <path d="M16 5h-3a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-3"></path>
+  </g>
+  <rect x="13" y="0" width="3" height="3" fill="var(--red)"></rect>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    flex: none;
+  }
+</style>

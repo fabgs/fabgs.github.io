@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
+import sitemap from '@astrojs/sitemap';
 
 /**
  * Solo para `npm run dev` (`astro preview` no pasa por Vite). El widget del
@@ -27,10 +28,20 @@ const giscusLocal = (req, res, next) => {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://fabgs.dev',
-  integrations: [vue()],
+  integrations: [
+    vue(),
+    // sitemap-index.xml con las páginas de cada idioma y sus alternativas
+    // (hreflang); public/robots.txt apunta a él
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en', es: 'es', de: 'de' },
+      },
+    }),
+  ],
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'es'],
+    locales: ['en', 'es', 'de'],
     routing: {
       prefixDefaultLocale: false,
     },

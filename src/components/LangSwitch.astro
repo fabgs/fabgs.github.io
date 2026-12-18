@@ -1,4 +1,10 @@
 ---
+/**
+ * Selector de idioma: un desplegable con el código del idioma actual y, al
+ * abrirlo, todos los idiomas con su nombre. Es un <details>, así que funciona
+ * sin JavaScript; el script solo lo cierra al pulsar fuera o Escape y guarda
+ * la elección.
+ */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { languages, useTranslations, type Lang } from '../i18n/ui';
 
@@ -13,59 +19,154 @@ const t = useTranslations(lang);
 const langs = Object.keys(languages) as Lang[];
 ---
 
-<nav class="lang-switch label" aria-label={t('nav.language')}>
-  {
-    langs.map((l, i) => (
-      <>
-        {i > 0 && <span class="sep" aria-hidden="true">/</span>}
-        <a
-          href={getRelativeLocaleUrl(l, path)}
-          data-lang={l}
-          aria-current={l === lang ? 'page' : undefined}
-          lang={l}
-        >
-          {l.toUpperCase()}
-        </a>
-      </>
-    ))
-  }
-</nav>
+<details class="lang-switch">
+  <summary class="label" aria-label={`${t('nav.language')}: ${languages[lang]}`}>
+    <span aria-hidden="true">{lang.toUpperCase()}</span>
+    <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
+      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+  </summary>
+  <ul class="menu label">
+    {
+      langs.map((l) => (
+        <li>
+          <a
+            href={getRelativeLocaleUrl(l, path)}
+            data-lang={l}
+            aria-current={l === lang ? 'page' : undefined}
+            lang={l}
+            hreflang={l}
+          >
+            <span>{languages[l]}</span>
+            <span class="code" aria-hidden="true">
+              {l.toUpperCase()}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
 
 <script>
-  // Guarda la elección explícita de idioma; tiene prioridad sobre el idioma del navegador.
-  document.querySelectorAll<HTMLAnchorElement>('.lang-switch a[data-lang]').forEach((a) => {
-    a.addEventListener('click', () => {
-      try {
-        localStorage.setItem('lang', a.dataset.lang ?? '');
-      } catch {}
+  document.querySelectorAll<HTMLDetailsElement>('.lang-switch').forEach((menu) => {
+    // Guarda la elección explícita de idioma; tiene prioridad sobre el idioma del navegador.
+    menu.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((a) => {
+      a.addEventListener('click', () => {
+        try {
+          localStorage.setItem('lang', a.dataset.lang ?? '');
+        } catch {}
+      });
     });
+
+    // Se cierra al pulsar fuera, al salir con el tabulador y con Escape
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    menu.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+  });
+
+  // Al volver con «atrás», el navegador restaura la página con el menú abierto
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll<HTMLDetailsElement>('.lang-switch[open]').forEach((m) => (m.open = false));
   });
 </script>
 
 <style>
   .lang-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    position: relative;
   }
 
-  .sep {
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--rule-soft);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: border-color 0.15s;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .lang-switch[open] summary {
+    border-color: var(--rule);
+  }
+
+  summary svg {
+    transition: transform 0.15s;
+  }
+
+  .lang-switch[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    z-index: 20;
+    min-width: 10.5rem;
+    margin: 0;
+    padding: 0.3rem 0;
+    list-style: none;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+
+  .menu a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.5rem 0.8rem;
+    color: var(--ink-soft);
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .menu a:hover,
+  .menu a:focus-visible {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .menu a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .code {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
     color: var(--ink-faint);
   }
 
-  a {
-    border-bottom: 1px solid transparent;
-    padding-bottom: 0.15rem;
+  /* El idioma actual: en tinta y con su código en rojo */
+  .menu a[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 600;
   }
 
-  a:hover,
-  a[aria-current='page'] {
-    border-color: var(--red);
+  .menu a[aria-current='page'] .code {
+    color: var(--red);
   }
 
-  a:not([aria-current='page']) {
-    color: var(--ink-soft);
+  @media (prefers-reduced-motion: reduce) {
+    summary svg {
+      transition: none;
+    }
   }
 </style>

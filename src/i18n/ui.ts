@@ -1,11 +1,25 @@
+/**
+ * Idiomas del sitio, con su nombre en el propio idioma (lo que muestra el
+ * selector). Para añadir uno: una entrada aquí y en `locales`, su bloque en
+ * `ui`, sus textos en src/data (TypeScript avisa de cada uno que falte), el
+ * locale en astro.config.mjs y sus dos páginas en src/pages/<idioma>/.
+ */
 export const languages = {
   en: 'English',
   es: 'Español',
+  de: 'Deutsch',
 } as const;
 
 export type Lang = keyof typeof languages;
 
 export const defaultLang: Lang = 'en';
+
+/** Código de idioma y región de cada idioma, para Open Graph (og:locale) */
+export const locales: Record<Lang, string> = {
+  en: 'en_US',
+  es: 'es_ES',
+  de: 'de_DE',
+};
 
 /** Un texto en cada idioma; lo usan los ficheros de src/data */
 export type Localized = Record<Lang, string>;
@@ -14,14 +28,17 @@ export type LocalizedList = Record<Lang, string[]>;
 
 export const ui = {
   en: {
+    /** Lo que sigue al nombre en el <title> de la portada: es lo que enseña Google */
+    'meta.role': 'Software Engineer (Backend)',
     'meta.description':
-      'Fabián Godoy, software engineer: projects, experience and skills.',
+      'Fabián Godoy Silvestre, software engineer from Alicante, Spain. Computer Science Engineering graduate from the University of Alicante: projects, experience and skills.',
     'meta.ogAlt': 'Fabián Godoy, software engineer: name, photo and fabgs.dev',
     'nav.projects': 'Projects',
     'nav.experience': 'Experience',
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.language': 'Language',
+    'nav.theme': 'Switch between light and dark mode',
     'hero.index': '01 — Portfolio',
     'hero.tagline':
       'Software engineer, backend-leaning. Computer Science Engineering graduate from the University of Alicante, with a six-month internship shipping production mobile and web features.',
@@ -48,6 +65,7 @@ export const ui = {
     'contact.text':
       "I'm looking for a junior software engineering role, preferably on the backend. Write to me by email or on LinkedIn.",
     'contact.cv': 'CV (PDF)',
+    'contact.guestbook': 'Sign the guestbook',
     'guestbook.title': 'Guestbook',
     /** Titular grande; admite "\n" para forzar el salto de línea */
     'guestbook.heading': 'Guestbook',
@@ -62,14 +80,16 @@ export const ui = {
     'footer.source': 'Source',
   },
   es: {
+    'meta.role': 'Ingeniero de software (Backend)',
     'meta.description':
-      'Fabián Godoy, ingeniero de software: proyectos, experiencia y habilidades.',
+      'Fabián Godoy Silvestre, ingeniero de software de Alicante. Graduado en Ingeniería Informática por la Universidad de Alicante: proyectos, experiencia y habilidades.',
     'meta.ogAlt': 'Fabián Godoy, ingeniero de software: nombre, foto y fabgs.dev',
     'nav.projects': 'Proyectos',
     'nav.experience': 'Experiencia',
     'nav.about': 'Sobre mí',
     'nav.contact': 'Contacto',
     'nav.language': 'Idioma',
+    'nav.theme': 'Cambiar entre modo claro y oscuro',
     'hero.index': '01 — Portfolio',
     'hero.tagline':
       'Ingeniero de software con preferencia por el backend. Graduado en Ingeniería Informática por la Universidad de Alicante, con seis meses de prácticas sacando a producción funcionalidades móviles y web.',
@@ -96,6 +116,7 @@ export const ui = {
     'contact.text':
       'Busco un puesto de ingeniero de software junior, a ser posible en backend. Escríbeme por email o por LinkedIn.',
     'contact.cv': 'CV (PDF)',
+    'contact.guestbook': 'Firma el libro de visitas',
     'guestbook.title': 'Libro de visitas',
     'guestbook.heading': 'Libro de\nvisitas',
     'guestbook.wip': 'En construcción.',
@@ -107,6 +128,56 @@ export const ui = {
     'guestbook.back': '← Volver al portfolio',
     'footer.made': 'Hecho con',
     'footer.source': 'Código fuente',
+  },
+  de: {
+    'meta.role': 'Software Engineer (Backend)',
+    'meta.description':
+      'Fabián Godoy Silvestre, Software Engineer aus Alicante, Spanien. Informatik-Absolvent der Universität Alicante: Projekte, Berufserfahrung und Kenntnisse.',
+    'meta.ogAlt': 'Fabián Godoy, Software Engineer: Name, Foto und fabgs.dev',
+    'nav.projects': 'Projekte',
+    'nav.experience': 'Erfahrung',
+    'nav.about': 'Über mich',
+    'nav.contact': 'Kontakt',
+    'nav.language': 'Sprache',
+    'nav.theme': 'Zwischen hellem und dunklem Modus wechseln',
+    'hero.index': '01 — Portfolio',
+    'hero.tagline':
+      'Software Engineer mit Schwerpunkt Backend. Informatik-Absolvent der Universität Alicante, mit einem sechsmonatigen Praktikum, in dem ich Mobile- und Web-Features in Produktion gebracht habe.',
+    'hero.cv': 'Lebenslauf herunterladen',
+    'hero.email': 'E-Mail schreiben',
+    'projects.index': '02 — Index',
+    'projects.title': 'Projekte',
+    'projects.more': 'Weitere Projekte',
+    'card.open': 'Öffnen →',
+    'card.code': 'Code →',
+    'card.role': 'Mein Anteil',
+    'experience.index': '03 — Arbeit',
+    'experience.title': 'Berufserfahrung',
+    'skills.index': '04 — Stack',
+    'skills.title': 'Kenntnisse',
+    'skills.coursework': 'Im Studium',
+    'education.index': '05 — Studium',
+    'education.title': 'Ausbildung',
+    'about.index': '06 — Profil',
+    'about.title': 'Über mich',
+    'about.photo': 'Fabián Godoy vor dem Palace of Westminster in London',
+    'contact.index': '07 — Kontakt',
+    'contact.title': 'Ins Gespräch kommen',
+    'contact.text':
+      'Ich suche eine Stelle als Junior Software Engineer, am liebsten im Backend. Am besten erreichbar bin ich per E-Mail oder über LinkedIn.',
+    'contact.cv': 'Lebenslauf (PDF)',
+    'contact.guestbook': 'Ins Gästebuch schreiben',
+    'guestbook.title': 'Gästebuch',
+    'guestbook.heading': 'Gästebuch',
+    'guestbook.wip': 'In Arbeit.',
+    'guestbook.soon':
+      'Bald kann man sich hier mit GitHub anmelden und eine Nachricht hinterlassen. Bis demnächst.',
+    'guestbook.intro': 'Auf der Durchreise? Mit GitHub anmelden und eine Nachricht hinterlassen.',
+    'guestbook.note':
+      'Die Nachrichten werden über giscus als öffentliche GitHub-Diskussion im Repository dieser Website gespeichert.',
+    'guestbook.back': '← Zurück zum Portfolio',
+    'footer.made': 'Erstellt mit',
+    'footer.source': 'Quellcode',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

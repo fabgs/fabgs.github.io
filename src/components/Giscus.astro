@@ -2,8 +2,8 @@
 /**
  * Comentarios de giscus para el libro de visitas. Carga el script oficial con
  * la configuración de site.ts y en el idioma de la página. El tema es propio
- * (public/giscus/) y sigue el modo claro u oscuro del sistema, también si
- * cambia con la página abierta.
+ * (src/giscus/) y sigue el modo claro u oscuro de la web, también si cambia
+ * con la página abierta.
  */
 import { giscus } from '../config/site';
 import type { Lang } from '../i18n/ui';
@@ -29,15 +29,16 @@ const { lang } = Astro.props;
 </div>
 
 <script>
+  import { currentTheme, onThemeChange } from '../scripts/theme';
+
   const wrap = document.querySelector<HTMLElement>('.giscus-wrap');
 
   if (wrap) {
-    const dark = matchMedia('(prefers-color-scheme: dark)');
     const d = wrap.dataset;
     // URL absoluta, porque giscus carga el tema desde su iframe, y con la
     // versión del tema para que un cambio no se quede atascado en la caché
     const theme = () =>
-      `${location.origin}/giscus/${dark.matches ? 'dark' : 'light'}.css?v=${encodeURIComponent(d.themeVersion ?? '')}`;
+      `${location.origin}/giscus/${currentTheme()}.css?v=${encodeURIComponent(d.themeVersion ?? '')}`;
 
     const attrs: Record<string, string> = {
       repo: d.repo ?? '',
@@ -63,8 +64,8 @@ const { lang } = Astro.props;
     for (const [key, value] of Object.entries(attrs)) script.setAttribute(`data-${key}`, value);
     wrap.appendChild(script);
 
-    // Si cambia el modo del sistema, se cambia el tema sin recargar
-    dark.addEventListener('change', () => {
+    // Si cambia el modo (con el botón o en el sistema), se cambia el tema sin recargar
+    onThemeChange(() => {
       const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
       frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
     });

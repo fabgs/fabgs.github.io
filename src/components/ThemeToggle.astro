@@ -1,0 +1,71 @@
+---
+/**
+ * Botón de modo claro / oscuro. Sin elección, la web sigue al sistema; al
+ * pulsarlo se pasa al otro modo y se recuerda (src/scripts/theme.ts). El
+ * icono es un disco con media cara en sombra: vale para los dos modos.
+ */
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<button class="theme-toggle" type="button" aria-label={t('nav.theme')} title={t('nav.theme')}>
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+    <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<script>
+  import { toggleTheme } from '../scripts/theme';
+
+  document.querySelectorAll<HTMLButtonElement>('.theme-toggle').forEach((button) => {
+    button.addEventListener('click', toggleTheme);
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink);
+    border-color: var(--rule-soft);
+  }
+
+  svg {
+    display: block;
+    transition: transform 0.3s;
+  }
+
+  /* En oscuro, la cara en sombra queda al otro lado */
+  :global([data-theme='dark']) svg {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+</style>

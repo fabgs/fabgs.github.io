@@ -3,6 +3,8 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site, socialLinks } from '../config/site';
 import { useTranslations, type Lang } from '../i18n/ui';
 import LangSwitch from './LangSwitch.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   lang: Lang;
@@ -12,17 +14,24 @@ interface Props {
 const { lang, path } = Astro.props;
 const t = useTranslations(lang);
 const home = getRelativeLocaleUrl(lang, '');
+const inGuestbook = path.startsWith('/guestbook');
 ---
 
 <header class="site-header">
   <div class="container">
-    <a class="brand" href={home}>{site.domain}</a>
+    <a class="brand" href={home}>
+      <Logo />
+      {site.domain}
+    </a>
 
     <nav class="nav label">
       <a href={`${home}#projects`}>{t('nav.projects')}</a>
       <a href={`${home}#experience`}>{t('nav.experience')}</a>
       <a href={`${home}#about`}>{t('nav.about')}</a>
       <a href={`${home}#contact`}>{t('nav.contact')}</a>
+      <a href={getRelativeLocaleUrl(lang, 'guestbook')} aria-current={inGuestbook ? 'page' : undefined}>
+        {t('guestbook.title')}
+      </a>
       {
         socialLinks.map((s) => (
           <a href={s.href} rel="me noopener" target="_blank">
@@ -32,7 +41,8 @@ const home = getRelativeLocaleUrl(lang, '');
       }
     </nav>
 
-    <div class="lang">
+    <div class="tools">
+      <ThemeToggle lang={lang} />
       <LangSwitch lang={lang} path={path} />
     </div>
   </div>
@@ -67,13 +77,6 @@ const home = getRelativeLocaleUrl(lang, '');
     gap: 0.6rem;
   }
 
-  .brand::before {
-    content: '';
-    width: 0.7rem;
-    height: 0.7rem;
-    background: var(--red);
-  }
-
   .nav {
     display: flex;
     flex-wrap: wrap;
@@ -86,18 +89,21 @@ const home = getRelativeLocaleUrl(lang, '');
     transition: color 0.15s;
   }
 
-  .nav a:hover {
+  .nav a:hover,
+  .nav a[aria-current='page'] {
     color: var(--ink);
   }
 
-  .lang {
+  /* Modo claro / oscuro e idioma */
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     padding-left: 1.5rem;
     border-left: 1px solid var(--rule-soft);
   }
 
-  /* Móvil: marca e idioma en la primera fila, enlaces en una segunda fila
-     con su propia regla. Nada queda fuera de pantalla. */
-  /* Móvil: marca e idioma en la primera fila; los enlaces, en una sola fila
+  /* Móvil: marca, modo e idioma en la primera fila; los enlaces, en una sola fila
      que se desliza de lado, para que la cabecera fija ocupe poco alto. */
   @media (max-width: 40rem) {
     .container {
@@ -125,7 +131,7 @@ const home = getRelativeLocaleUrl(lang, '');
       white-space: nowrap;
     }
 
-    .lang {
+    .tools {
       grid-column: 2;
       grid-row: 1;
       padding-left: 0;

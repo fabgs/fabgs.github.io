@@ -1,5 +1,6 @@
 ---
 /** Cierre de la portada: qué busco, el email bien grande y el resto de enlaces. */
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site, socialLinks } from '../config/site';
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -29,6 +30,11 @@ const t = useTranslations(lang);
         </li>
       ))
     }
+    <li>
+      <a class="btn" href={getRelativeLocaleUrl(lang, 'guestbook')}>
+        {t('contact.guestbook')} →
+      </a>
+    </li>
   </ul>
 </div>
 

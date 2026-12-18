@@ -4,6 +4,8 @@
  */
 export const site = {
   name: 'Fabián Godoy',
+  /** Nombre completo: el que va en el <title>, el pie y los datos para buscadores */
+  fullName: 'Fabián Godoy Silvestre',
   domain: 'fabgs.dev',
   url: 'https://fabgs.dev',
   repo: 'https://github.com/fabgs/fabgs.github.io',
@@ -36,6 +38,23 @@ export const giscus = {
    * sin reacciones a la discusión · 1.1.1 sin la flecha de upvotes
    */
   themeVersion: '1.1.1',
+} as const;
+
+/**
+ * Servicios externos opcionales. Con el valor vacío, no se añade nada a la página.
+ */
+export const services = {
+  /**
+   * Estadísticas de visitas con GoatCounter (https://www.goatcounter.com), sin
+   * cookies. Es el código de la cuenta: el «micodigo» de micodigo.goatcounter.com.
+   */
+  goatcounter: 'fabgs',
+  /**
+   * Verificación de Google Search Console por etiqueta HTML: el valor de
+   * `content` de la etiqueta <meta name="google-site-verification"> que da
+   * Google. Con la verificación por DNS no hace falta.
+   */
+  googleSiteVerification: '',
 } as const;
 
 export interface SocialLink {

@@ -28,7 +28,7 @@ const featured = projects.filter((p) => p.featured);
 const others = projects.filter((p) => !p.featured);
 ---
 
-<Base lang={lang} title={`${site.name} · ${site.domain}`}>
+<Base lang={lang} title={`${site.fullName} · ${t('meta.role')}`}>
   <section class="hero grid-12">
     <span class="index label">{t('hero.index')}</span>
     <h1>Fabián<br />Godoy<em>.</em></h1>
