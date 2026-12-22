@@ -78,6 +78,27 @@ export const ui = {
     'guestbook.back': '← Back to portfolio',
     'space.pause': 'Pause the animation',
     'space.play': 'Play the animation',
+    'space.info': 'About this sky',
+    'space.title': 'This sky is real',
+    'space.stars': 'Stars',
+    /** Los {huecos} de estos textos los rellena src/scripts/space/info.ts */
+    'space.starsText':
+      'The 1,630 brightest stars from an astronomical catalogue, placed as they were above {city} when the page loaded ({date}). They are up there in the daytime too.',
+    'space.starsTextNoCity':
+      'The 1,630 brightest stars from an astronomical catalogue, placed as they were above you when the page loaded ({date}). They are up there in the daytime too.',
+    'space.privacy': 'The city comes from your browser’s time zone. This site does not ask for your location.',
+    'space.moon': 'Moon',
+    'space.moonText': 'The blue planet’s moon shows the real phase: {phase}.',
+    /** Las ocho fases, de la nueva a la menguante, separadas por | */
+    'space.moonPhases':
+      'new|waxing crescent|first quarter|waxing gibbous|full|waning gibbous|last quarter|waning crescent',
+    'space.meteors': 'Shooting stars',
+    'space.meteorsNow':
+      'The {name} are active now, so more of them fall, streaking away from their real point in the sky.',
+    'space.meteorsNext': 'Next shower visible from your latitude: the {name}, around {date}.',
+    'space.try': 'Try it',
+    'space.tryText':
+      'The planets are made up, but the rocket really flies on simulated gravity. Click a planet to send it there, or hover over the rocket to see its data. Asteroids break, and the flying saucer scares easily.',
     'footer.made': 'Built with',
     'footer.source': 'Source',
   },
@@ -130,6 +151,24 @@ export const ui = {
     'guestbook.back': '← Volver al portfolio',
     'space.pause': 'Pausar la animación',
     'space.play': 'Reanudar la animación',
+    'space.info': 'Sobre este cielo',
+    'space.title': 'Este cielo es de verdad',
+    'space.stars': 'Estrellas',
+    'space.starsText':
+      'Las 1630 más brillantes de un catálogo astronómico, colocadas como estaban sobre {city} al cargar la página ({date}). De día también están ahí.',
+    'space.starsTextNoCity':
+      'Las 1630 más brillantes de un catálogo astronómico, colocadas como estaban sobre ti al cargar la página ({date}). De día también están ahí.',
+    'space.privacy': 'La ciudad sale de la zona horaria de tu navegador. Esta web no pide tu ubicación.',
+    'space.moon': 'Luna',
+    'space.moonText': 'La del planeta azul tiene la fase real: {phase}.',
+    'space.moonPhases':
+      'nueva|creciente|cuarto creciente|gibosa creciente|llena|gibosa menguante|cuarto menguante|menguante',
+    'space.meteors': 'Estrellas fugaces',
+    'space.meteorsNow': 'Es época de {name}: caen más, y salen de su punto real del cielo.',
+    'space.meteorsNext': 'La próxima lluvia que se ve desde tu latitud: {name}, hacia el {date}.',
+    'space.try': 'Pruébalo',
+    'space.tryText':
+      'Los planetas son inventados, pero el cohete vuela de verdad con gravedad simulada. Haz clic en un planeta para mandarlo allí, o pasa el ratón por encima del cohete para ver sus datos. Los asteroides se rompen y el platillo se asusta.',
     'footer.made': 'Hecho con',
     'footer.source': 'Código fuente',
   },
@@ -182,6 +221,27 @@ export const ui = {
     'guestbook.back': '← Zurück zum Portfolio',
     'space.pause': 'Animation anhalten',
     'space.play': 'Animation fortsetzen',
+    'space.info': 'Über diesen Himmel',
+    'space.title': 'Dieser Himmel ist echt',
+    'space.stars': 'Sterne',
+    'space.starsText':
+      'Die 1630 hellsten Sterne aus einem astronomischen Katalog, so angeordnet, wie sie beim Laden der Seite über {city} standen ({date}). Auch tagsüber sind sie da.',
+    'space.starsTextNoCity':
+      'Die 1630 hellsten Sterne aus einem astronomischen Katalog, so angeordnet, wie sie beim Laden der Seite am Himmel standen ({date}). Auch tagsüber sind sie da.',
+    'space.privacy':
+      'Die Stadt ergibt sich aus der Zeitzone des Browsers. Diese Website fragt keinen Standort ab.',
+    'space.moon': 'Mond',
+    'space.moonText': 'Der Mond des blauen Planeten zeigt die echte Phase: {phase}.',
+    'space.moonPhases':
+      'Neumond|zunehmende Sichel|erstes Viertel|zunehmender Dreiviertelmond|Vollmond|abnehmender Dreiviertelmond|letztes Viertel|abnehmende Sichel',
+    'space.meteors': 'Sternschnuppen',
+    'space.meteorsNow':
+      'Gerade sind die {name} aktiv: Es fallen mehr, und sie kommen von ihrem echten Punkt am Himmel.',
+    'space.meteorsNext':
+      'Der nächste Sternschnuppenstrom, der von dieser Breite aus zu sehen ist: {name}, um den {date}.',
+    'space.try': 'Ausprobieren',
+    'space.tryText':
+      'Die Planeten sind erfunden, aber die Rakete fliegt wirklich mit simulierter Schwerkraft. Ein Klick auf einen Planeten schickt sie dorthin, und mit der Maus über der Rakete erscheinen ihre Daten. Asteroiden zerbrechen, und die fliegende Untertasse ist schreckhaft.',
     'footer.made': 'Erstellt mit',
     'footer.source': 'Quellcode',
   },

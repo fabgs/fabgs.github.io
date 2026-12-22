@@ -5,8 +5,10 @@
  * planetas, un cohete que viaja entre ellos, asteroides y alguna visita
  * (src/scripts/space/scene.ts). En móvil y en pantallas normales no existe.
  *
- * Es decoración: los lienzos van ocultos a los lectores de pantalla. El botón
- * del margen derecho pausa y reanuda la animación.
+ * Es decoración: los lienzos van ocultos a los lectores de pantalla. En el
+ * margen derecho hay dos botones: uno pausa y reanuda la animación y el otro
+ * abre un panel (un popover) que cuenta qué hay de verdad en ese cielo; los
+ * datos del momento los pone src/scripts/space/info.ts.
  */
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -20,12 +22,41 @@ const t = useTranslations(Astro.props.lang);
 <div class="space" data-pause={t('space.pause')} data-play={t('space.play')}>
   <div class="side left"><canvas aria-hidden="true"></canvas></div>
   <div class="side right"><canvas aria-hidden="true"></canvas></div>
-  <button class="space-toggle" type="button" aria-label={t('space.pause')} title={t('space.pause')} data-state="playing">
+  <button class="space-button space-toggle" type="button" aria-label={t('space.pause')} title={t('space.pause')} data-state="playing">
     <svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges">
       <path class="pause" d="M1 1h2v6H1zM5 1h2v6H5z"></path>
       <path class="play" d="M2 1h2v6H2zM4 2h1v4H4zM5 3h1v2H5z"></path>
     </svg>
   </button>
+  <button class="space-button space-info-button" type="button" popovertarget="space-info" aria-label={t('space.info')} title={t('space.info')}>
+    <svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges">
+      <path d="M3 0h5v1H3zM1 1h2v1H1zM8 1h2v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM1 9h2v1H1zM8 9h2v1H8zM3 10h5v1H3zM5 2h1v1H5zM5 4h1v4H5z"></path>
+    </svg>
+  </button>
+  <div
+    class="space-info"
+    id="space-info"
+    popover
+    role="dialog"
+    aria-labelledby="space-info-title"
+    data-stars={t('space.starsText')}
+    data-stars-no-city={t('space.starsTextNoCity')}
+    data-moon={t('space.moonText')}
+    data-phases={t('space.moonPhases')}
+    data-meteors-now={t('space.meteorsNow')}
+    data-meteors-next={t('space.meteorsNext')}
+  >
+    <h2 id="space-info-title">{t('space.title')}</h2>
+    <h3>{t('space.stars')}</h3>
+    <p data-fill="stars"></p>
+    <p class="aside" data-fill="privacy">{t('space.privacy')}</p>
+    <h3>{t('space.moon')}</h3>
+    <p data-fill="moon"></p>
+    <h3>{t('space.meteors')}</h3>
+    <p data-fill="meteors"></p>
+    <h3>{t('space.try')}</h3>
+    <p>{t('space.tryText')}</p>
+  </div>
 </div>
 
 <script>
@@ -94,7 +125,7 @@ const t = useTranslations(Astro.props.lang);
       left: 0;
     }
 
-    .space-toggle {
+    .space-button {
       position: fixed;
       top: calc(var(--space-top, 4rem) + 0.75rem);
       right: 0.75rem;
@@ -112,24 +143,73 @@ const t = useTranslations(Astro.props.lang);
       transition: opacity 0.15s;
     }
 
-    .space-toggle:hover,
-    .space-toggle:focus-visible {
+    .space-info-button {
+      top: calc(var(--space-top, 4rem) + 3.25rem);
+    }
+
+    .space-button:hover,
+    .space-button:focus-visible {
       opacity: 1;
       color: #fff4d6;
     }
 
-    .space-toggle:focus-visible {
+    .space-button:focus-visible {
       outline: 2px solid #fff4d6;
       outline-offset: 2px;
     }
 
-    .space-toggle path {
+    .space-button path {
       fill: currentColor;
     }
 
     .space-toggle[data-state='playing'] .play,
     .space-toggle[data-state='paused'] .pause {
       display: none;
+    }
+
+    /* Donde el navegador no tiene popovers, el panel no llega a verse */
+    .space-info {
+      display: none;
+    }
+
+    .space-info:popover-open {
+      display: block;
+      position: fixed;
+      inset: calc(var(--space-top, 4rem) + 0.75rem) 3.25rem auto auto;
+      width: 22rem;
+      max-height: calc(100vh - var(--space-top, 4rem) - 1.5rem);
+      margin: 0;
+      padding: 1.1rem 1.25rem 1.25rem;
+      overflow-y: auto;
+      border: 1px solid #ffffff33;
+      background: #0d0f24;
+      color: #c9cff5;
+      font-size: 0.88rem;
+    }
+
+    .space-info h2,
+    .space-info h3,
+    .space-info p {
+      margin: 0;
+    }
+
+    .space-info h2 {
+      color: #fff4d6;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .space-info h3 {
+      margin-top: 0.9rem;
+      color: #fff4d6;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .space-info .aside {
+      margin-top: 0.35rem;
+      color: #98a1d8;
+      font-size: 0.8rem;
     }
   }
 </style>
