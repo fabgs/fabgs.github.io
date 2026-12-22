@@ -178,50 +178,70 @@ export function siderealTime(date: Date, lon: number): number {
   return hours < 0 ? hours + 24 : hours;
 }
 
-/** Límites de la escala del mapa, en píxeles por grado */
-const SCALE = [1.8, 2.6];
+/** Límites del radio de la esfera celeste en el dibujo, en píxeles */
+const RADIUS = [103, 149];
+
+/** Un punto del cielo visto desde el centro del mapa: hacia el este, hacia el polo de arriba y hacia el propio centro */
+type Vec = [number, number, number];
 
 /**
- * El mapa del cielo de un margen: una tira a un lado del meridiano, que cae
- * justo en la columna. Arriba queda el polo que se ve desde ese sitio (la
- * Polar, en el hemisferio norte) y abajo, el horizonte de enfrente. En el
- * norte se mira al sur, con el este a la izquierda; en el hemisferio sur se
- * mira al norte y todo sale al revés, como se ve allí. Cerca del ecuador el
- * polo está a ras del horizonte, a la espalda, y la tira empieza más abajo.
+ * El mapa del cielo de un margen: el trozo que queda a un lado del
+ * meridiano, que cae justo en la columna. Arriba queda el polo que se ve
+ * desde ese sitio (la Polar, en el hemisferio norte) y abajo, el horizonte de
+ * enfrente. En el norte se mira al sur, con el este a la izquierda; en el
+ * hemisferio sur se mira al norte y todo sale al revés, como se ve allí. Cerca
+ * del ecuador el polo está a ras del horizonte, a la espalda, y el mapa
+ * empieza más abajo.
  *
- * A lo ancho, los grados se encogen con el coseno de la declinación, para que
- * las constelaciones no se deformen al acercarse al polo.
+ * Es una proyección azimutal equivalente (la de Lambert), centrada en cada
+ * margen: llena todo el rectángulo, también a los lados del polo y más allá de
+ * él, y reparte las estrellas sin amontonarlas en ningún sitio.
  */
 export class SkyMap {
   /** 1 en el hemisferio norte, -1 en el sur */
   private readonly flip: number;
-  /** A cuántos grados del polo empieza la tira */
-  private readonly start: number;
-  private readonly scale: number;
-  /** Ascensión recta del centro del margen, en horas */
-  private readonly centre: number;
-  /** Dónde se acaba la tira, en el horizonte */
-  readonly end: number;
+  private readonly radius: number;
+  /** El centro del mapa: ascensión recta y distancia al ecuador hacia el polo de arriba, en radianes */
+  private readonly ra: number;
+  private readonly dec: number;
+  private readonly cx: number;
+  private readonly cy: number;
 
-  constructor(place: Place, date: Date, side: 'left' | 'right', private readonly W: number, H: number, private readonly top: number) {
+  constructor(place: Place, date: Date, side: 'left' | 'right', W: number, H: number, top: number) {
     const lat = Math.abs(place.lat);
     this.flip = place.lat < 0 ? -1 : 1;
-    this.start = Math.max(0, 40 - lat);
-    const span = 180 - Math.max(40, lat);
-    this.scale = Math.min(SCALE[1], Math.max(SCALE[0], (H - top) / span));
-    this.end = top + span * this.scale;
-    const aside = (W / (2 * this.scale) + 1) / 15;
-    this.centre = siderealTime(date, place.lon) + this.flip * (side === 'left' ? 1 : -1) * aside;
+    this.cx = W / 2;
+    this.cy = (top + H) / 2;
+    const half = (H - top) / 2;
+    // Del polo al horizonte de enfrente, si cabe. En pantallas enormes la esfera
+    // crece, porque el mapa entero es un disco del doble de su radio
+    const fit = half / (2 * Math.sin(((180 - Math.max(40, lat)) / 4) * RAD));
+    this.radius = Math.max(Math.min(RADIUS[1], Math.max(RADIUS[0], fit)), Math.hypot(this.cx, half) / 1.8);
+    this.dec = (90 - Math.max(0, 40 - lat)) * RAD - 2 * Math.asin(half / (2 * this.radius));
+    // El centro del margen está a este ángulo del meridiano
+    const aside = 2 * Math.asin(this.cx / (2 * this.radius));
+    const turn = Math.atan2(Math.sin(aside), Math.cos(this.dec) * Math.cos(aside));
+    this.ra = siderealTime(date, place.lon) * 15 * RAD + this.flip * (side === 'left' ? 1 : -1) * turn;
   }
 
-  /** Dónde cae un punto del cielo en el dibujo, o null si está al otro lado del polo */
-  locate(ra: number, dec: number): [number, number] | null {
-    const hours = ((((ra - this.centre + 12) % 24) + 24) % 24) - 12;
-    if (Math.abs(hours) > 6) return null;
+  private vector(ra: number, dec: number): Vec {
+    const turn = ra * 15 * RAD - this.ra;
+    const d = this.flip * dec * RAD;
     return [
-      this.W / 2 - this.flip * hours * 15 * Math.cos(dec * RAD) * this.scale,
-      this.top + (90 - this.flip * dec - this.start) * this.scale,
+      Math.cos(d) * Math.sin(turn),
+      Math.sin(d) * Math.cos(this.dec) - Math.cos(d) * Math.sin(this.dec) * Math.cos(turn),
+      Math.sin(d) * Math.sin(this.dec) + Math.cos(d) * Math.cos(this.dec) * Math.cos(turn),
     ];
+  }
+
+  private project([east, north, centre]: Vec): [number, number] {
+    const k = this.radius * Math.sqrt(2 / Math.max(1e-6, 1 + centre));
+    return [this.cx - this.flip * k * east, this.cy - k * north];
+  }
+
+  /** Dónde cae un punto del cielo en el dibujo: ascensión recta en horas y declinación en grados */
+  locate(ra: number, dec: number): [number, number] {
+    return this.project(this.vector(ra, dec));
   }
 
   /**
@@ -231,11 +251,21 @@ export class SkyMap {
    * salen junto al radiante vienen casi de frente y apenas se mueven.
    */
   away(x: number, y: number, ra: number, dec: number): [number, number] {
-    const at = Math.max(-89, Math.min(89, this.flip * (90 - this.start - (y - this.top) / this.scale)));
-    const hours = (this.W / 2 - x) / (this.flip * 15 * Math.cos(at * RAD) * this.scale);
-    const turn = (ra - this.centre - hours) * 15 * RAD;
-    const east = Math.cos(dec * RAD) * Math.sin(turn);
-    const north = Math.sin(dec * RAD) * Math.cos(at * RAD) - Math.cos(dec * RAD) * Math.sin(at * RAD) * Math.cos(turn);
-    return [this.flip * east, this.flip * north];
+    const u = (-this.flip * (x - this.cx)) / this.radius;
+    const v = -(y - this.cy) / this.radius;
+    const d2 = Math.min(3.9, u * u + v * v);
+    const s = Math.sqrt(1 - d2 / 4);
+    const at: Vec = [u * s, v * s, 1 - d2 / 2];
+    const from = this.vector(ra, dec);
+    // Un paso corto alejándose del radiante, sobre la esfera, y lo que supone en el dibujo
+    const dot = at[0] * from[0] + at[1] * from[1] + at[2] * from[2];
+    const step = 1e-3;
+    const next = at.map((a, i) => a - (from[i] - dot * a) * step) as Vec;
+    const [x0, y0] = this.project(at);
+    const [x1, y1] = this.project(next);
+    const dx = (x1 - x0) / step / this.radius;
+    const dy = (y1 - y0) / step / this.radius;
+    const over = Math.max(1, Math.hypot(dx, dy));
+    return [dx / over, dy / over];
   }
 }

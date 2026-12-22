@@ -650,14 +650,12 @@ class Side {
     const random = mulberry32(this.seed);
     this.giantAt = random() * this.giant.height;
 
-    // Estrellas: las de verdad, cada margen con su tira del cielo
+    // Estrellas: las de verdad, cada margen con su trozo del cielo
     this.map = new SkyMap(this.place, this.date, this.name, W, H, this.top);
     this.stars = [];
     for (const star of skyStars()) {
-      const at = this.map.locate(star.ra, star.dec);
-      if (!at) continue;
-      const [x, y] = at;
-      if (x < 0 || x >= W || y < this.top || y >= Math.min(H, this.map.end)) continue;
+      const [x, y] = this.map.locate(star.ra, star.dec);
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
       const tone = star.step <= 8 ? 2 : star.step <= 11 ? 1 : 0;
       const big = star.step <= 5;
       this.stars.push({
@@ -669,10 +667,9 @@ class Side {
         tint: tone === 2 ? STAR_TINT[star.color] : '',
       });
     }
-    // En un margen muy alto el mapa se acaba antes que el dibujo: por debajo, unas pocas de relleno
-    const { end } = this.map;
-    for (let i = Math.round((W * Math.max(0, H - end)) / 130); i > 0; i--) {
-      this.stars.push({ x: random() * W, y: end + random() * (H - end), tone: 0, big: false, layer: 0, twinkle: 0, phase: 0, cross: false, tint: '' });
+    // En un margen enorme (con la página muy alejada) quedarían muy sueltas: se rellena con unas pocas tenues
+    for (let i = Math.round((W * H) / 300) - this.stars.length; i > 0; i--) {
+      this.stars.push({ x: random() * W, y: random() * H, tone: 0, big: false, layer: 0, twinkle: 0, phase: 0, cross: false, tint: '' });
     }
 
     // Lo que estaba en marcha no vale para el tamaño nuevo
