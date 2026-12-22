@@ -31,10 +31,12 @@
  * estrellas, unos planetas lejanos y un gigante en penumbra.
  *
  * El cielo es el de verdad (src/scripts/space/sky.ts): las estrellas son
- * las del catálogo, puestas como se ven esa noche mirando al sur (a la
- * izquierda, lo que queda hacia el este; a la derecha, hacia el oeste; y
- * arriba, la Polar); la Luna del planeta azul tiene la fase de ese día, y en
- * las noches de las grandes lluvias de estrellas caen muchas más fugaces.
+ * las del catálogo, puestas como están en ese momento sobre el visitante,
+ * según su zona horaria (en el hemisferio norte, a la izquierda lo que queda
+ * hacia el este; a la derecha, hacia el oeste; y arriba, la Polar); la Luna
+ * del planeta azul tiene la fase de ese día, y en las noches de las grandes
+ * lluvias de estrellas caen muchas más fugaces, desde su radiante. El botón
+ * de la «i» abre un panel que lo cuenta (src/scripts/space/info.ts).
  *
  * El borde que toca la columna del medio no es liso: la página muerde el
  * espacio con dientes cuadrados, del color de la sección que haya a esa altura.
@@ -62,7 +64,8 @@ import {
 } from './flight';
 import { bayer, mulberry32 } from './noise';
 import { layout, planetPainter, type PlanetBitmap, type PlanetSpec } from './planets';
-import { meteorShower, moonPhase, siderealTime, skyDate, skyStars } from './sky';
+import { fillInfo } from './info';
+import { SkyMap, meteorShower, moonPhase, skyDate, skyPlace, skyStars, type Place } from './sky';
 import {
   ASTEROIDS, ASTRONAUT, CAN, COW, CRITTER, EXHAUST, FIGHTER, FLAME, PARACHUTE, ROCK, ROCKET, ROSE_ROCK, SATELLITE,
   SMALL_CHUTE, UFO, bake, drawText, resize, rotate, textWidth, type Sprite,
@@ -89,13 +92,6 @@ const SKY: Record<Theme, { bands: string[]; stars: [string, string, string]; gia
  */
 const DRIFT = { stars: [0.12, 0.3], distant: 0.75, giant: 1.1 };
 const SCROLL = { sky: 0.004, stars: [0.006, 0.016], distant: 0.04, giant: 0.06 };
-/**
- * El mapa del cielo: de la Polar, arriba, a 45° bajo el ecuador celeste, que
- * es hasta donde llega el catálogo, hay 135°, y eso es lo que cabe en el
- * alto del margen. La escala, en píxeles por grado, se queda entre estos límites
- */
-const SKY_SPAN = 135;
-const SKY_SCALE = [1.8, 2.6];
 /** Color de las estrellas más brillantes según su temperatura: azulada, blanca (el del tema), amarilla y anaranjada */
 const STAR_TINT = ['#cfe0ff', '', '#ffe9a8', '#ffb48a'];
 /** Filas de más que se pintan por abajo en el cielo, para tener de dónde tirar al hacer scroll */
@@ -475,6 +471,7 @@ class Side {
   private bodies: Body[] = [];
   private home = -1;
   private stars: Star[] = [];
+  private map!: SkyMap;
   private satellites: Satellite[] = [];
   private rocks: Rock[] = [];
   private bits: Bit[] = [];
@@ -486,7 +483,7 @@ class Side {
   private rose: Mover | null = null;
   /** Platillos que pasan de largo, muy lejos */
   private convoy: Mover[] = [];
-  /** Lluvia de estrellas: hasta cuándo dura y hacia dónde caen */
+  /** Lluvia de estrellas: hasta cuándo dura y, si no es una de las de verdad, hacia dónde caen */
   private shower: { until: number; angle: number; dir: number } | null = null;
   private cow: Cow | null = null;
   private can: Can | null = null;
@@ -527,12 +524,13 @@ class Side {
     /** Con ?cohetes=nombre: solo pasa ese evento */
     private readonly forced: EventName | null,
     firstLaunch: number,
-    /** El día del que es el cielo */
+    /** El momento y el sitio de los que es el cielo */
     private readonly date: Date,
+    private readonly place: Place,
   ) {
     this.canvas = el.querySelector('canvas')!;
     this.ctx = this.canvas.getContext('2d')!;
-    this.meteors = meteorShower(date);
+    this.meteors = meteorShower(date, place.lat);
     const lang = document.documentElement.lang.slice(0, 2);
     this.words = WORDS[lang === 'es' || lang === 'de' ? lang : 'en'];
     this.rockAt = preview ? 2 : rand(6, 14);
@@ -621,8 +619,10 @@ class Side {
     this.giant.height = Math.round(H * (this.name === 'left' ? 2.5 : 2.9));
     this.bounds = { x0: 3, y0: this.top + 4, x1: W - 3, y1: H - 4 };
 
+    // En el hemisferio sur la Luna se ve del revés: creciendo se ilumina por la izquierda
+    const phase = this.place.lat < 0 ? 1 - moonPhase(this.date) : moonPhase(this.date);
     this.planets = layout(this.name, W, H, this.top, mulberry32(this.seed + 1)).map(({ spec, body }) => {
-      const paint = planetPainter(spec, body.r, spec.moon ? moonPhase(this.date) : undefined);
+      const paint = planetPainter(spec, body.r, spec.moon ? phase : undefined);
       const rot = (spec.seed % 7) * 0.9;
       return { spec, body, paint, bitmap: paint(rot), rot, painted: rot };
     });
@@ -650,21 +650,14 @@ class Side {
     const random = mulberry32(this.seed);
     this.giantAt = random() * this.giant.height;
 
-    // Estrellas: las de verdad. Cada margen es una tira del cielo de esta
-    // noche con el norte arriba: la Polar queda bajo la cabecera y el sur,
-    // abajo. Lo que pasa por el sur a las once cae justo en la columna: el
-    // margen izquierdo enseña lo que hay al este de ahí y el derecho, al oeste.
-    // A lo ancho, los grados se encogen con el coseno de la declinación, para
-    // que las constelaciones no se deformen al acercarse al polo
-    const scale = Math.min(SKY_SCALE[1], Math.max(SKY_SCALE[0], (H - this.top) / SKY_SPAN));
-    const centre = siderealTime(this.date) + ((this.name === 'left' ? 1 : -1) * (W / (2 * scale) + 1)) / 15;
+    // Estrellas: las de verdad, cada margen con su tira del cielo
+    this.map = new SkyMap(this.place, this.date, this.name, W, H, this.top);
     this.stars = [];
     for (const star of skyStars()) {
-      const hours = mod(star.ra - centre + 12, 24) - 12;
-      const x = W / 2 - hours * 15 * Math.cos((star.dec * Math.PI) / 180) * scale;
-      const y = this.top + (90 - star.dec) * scale;
-      // Fuera quedan las que no caben y las del otro lado del polo
-      if (Math.abs(hours) > 6 || x < 0 || x >= W || y >= H) continue;
+      const at = this.map.locate(star.ra, star.dec);
+      if (!at) continue;
+      const [x, y] = at;
+      if (x < 0 || x >= W || y < this.top || y >= Math.min(H, this.map.end)) continue;
       const tone = star.step <= 8 ? 2 : star.step <= 11 ? 1 : 0;
       const big = star.step <= 5;
       this.stars.push({
@@ -677,7 +670,7 @@ class Side {
       });
     }
     // En un margen muy alto el mapa se acaba antes que el dibujo: por debajo, unas pocas de relleno
-    const end = this.top + SKY_SPAN * scale;
+    const { end } = this.map;
     for (let i = Math.round((W * Math.max(0, H - end)) / 130); i > 0; i--) {
       this.stars.push({ x: random() * W, y: end + random() * (H - end), tone: 0, big: false, layer: 0, twinkle: 0, phase: 0, cross: false, tint: '' });
     }
@@ -974,10 +967,21 @@ class Side {
       // En las noches de lluvia de verdad, también las sueltas caen más a menudo
       const often = 1 - 0.5 * (this.meteors?.strength ?? 0);
       this.streakAt = this.time + (shower ? rand(0.1, 0.4) : this.preview ? rand(2, 4) : rand(8, 20) * often);
-      const a = shower ? shower.angle + rand(-0.06, 0.06) : rand(0.35, 0.9);
+      const x = rand(4, W - 4);
       const speed = rand(70, 110);
-      const dir = shower ? shower.dir : Math.random() < 0.5 ? -1 : 1;
-      this.streaks.push({ x: rand(4, W - 4), y: rand(top, H * 0.6), vx: dir * Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: rand(0.45, 0.8) });
+      const life = rand(0.45, 0.8);
+      const real = this.meteors;
+      if (real && (shower || Math.random() < 0.5 * real.strength)) {
+        // De la lluvia de verdad: se aleja del radiante, más despacio cuanto más cerca de él sale
+        const y = rand(top, H * 0.9);
+        const [dx, dy] = this.map.away(x, y, real.ra, real.dec);
+        const pace = speed * Math.max(1, 0.3 / Math.max(0.001, Math.hypot(dx, dy)));
+        this.streaks.push({ x, y, vx: dx * pace, vy: dy * pace, age: 0, life });
+      } else {
+        const a = shower ? shower.angle + rand(-0.06, 0.06) : rand(0.35, 0.9);
+        const dir = shower ? shower.dir : Math.random() < 0.5 ? -1 : 1;
+        this.streaks.push({ x, y: rand(top, H * 0.6), vx: dir * Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life });
+      }
     }
     for (const s of this.streaks) {
       s.x += s.vx * dt;
@@ -1998,7 +2002,9 @@ export function startSpace() {
   const preview = param !== null;
   const forced = EVENT_NAMES.find((name) => name === param) ?? null;
   const seed = Math.floor(Math.random() * 1e9);
-  const date = skyDate();
+  const place = skyPlace();
+  const date = skyDate(place);
+  fillInfo(root, date, place);
   const wide = matchMedia('(min-width: 100rem)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // El primer despegue sale pronto en un margen, para que se vea, y algo más tarde en el otro
@@ -2013,6 +2019,7 @@ export function startSpace() {
         forced,
         preview ? 1 + i * 2 : i === first ? rand(3, 6) : rand(10, 16),
         date,
+        place,
       ),
   );
 
